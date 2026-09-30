@@ -1,0 +1,23 @@
+SYSTEM = Ni_primitive
+
+ISTART = 0 #it means start from scratch
+GGA = PE # PBE functional
+ALGO = Normal # standard choice
+
+NELM = 60 # number of electronic iterations
+ENCUT = 351 # ENMAX * 1.3
+EDIFF = 1e-7 # accuracy
+
+ISMEAR = -5 # ? Tetrahedron method with Blöchl corrections
+
+LORBIT = 11 # to print partial charge densities and magnetization.
+ISPIN = 2 # spin polarization, Nickel is magnetic.
+MAGMOM = 1*2.0 # initial magnetic moments
+
+ISIF = 2 # Constant cell shape and volume.
+NSW = 0 # ? no relaxation, static calculation.
+IBRION = -1 # ? no update of ionic positions.
+
+PREC = NORMAL # normal precision
+LWAVE = .TRUE. # wave function output
+LCHARG = .TRUE. # charge density output

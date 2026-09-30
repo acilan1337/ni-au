@@ -1,0 +1,11 @@
+POTCAR
+WAVECAR
+CHG
+CHGCAR
+vasprun.xml
+vaspout.h5
+DOSCAR
+PROCAR
+EIGENVAL
+XDATCAR
+.DS_Store
