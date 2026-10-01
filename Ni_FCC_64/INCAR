@@ -1,4 +1,4 @@
-SYSTEM = Ni_primitive
+SYSTEM = Ni_FCC_64
 
 ISTART = 0 #it means start from scratch
 GGA = PE # PBE functional
@@ -15,9 +15,14 @@ ISPIN = 2 # spin polarization, Nickel is magnetic.
 MAGMOM = 64*2.0 # initial magnetic moments
 
 ISIF = 2 # Constant cell shape and volume.
-NSW = 0 # ? no relaxation, static calculation.
-IBRION = -1 # ? no update of ionic positions.
+
+NSW = 200 # ?? number of ionic relaxation steps.
+
+IBRION = 2 # update ionic positions with conjugate gradient
+POTIM = 0.5 # step size for ionic position updates
 
 PREC = NORMAL # normal precision
 LWAVE = .TRUE. # wave function output
 LCHARG = .TRUE. # charge density output
+
+NCORE = 12 # ?? number of cores

@@ -1,16 +1,16 @@
  vasp.6.4.3 19Mar24 (build Feb 07 2025 13:09:26) complex                        
   
- executed on             LinuxIFC date 2026.09.30  14:52:20
- running    4 mpi-ranks, on    1 nodes
- distrk:  each k-point on    4 cores,    1 groups
- distr:  one band on NCORE=   1 cores,    4 groups
+ executed on             LinuxIFC date 2026.10.01  10:43:40
+ running   12 mpi-ranks, on    1 nodes
+ distrk:  each k-point on   12 cores,    1 groups
+ distr:  one band on NCORE=  12 cores,    1 groups
 
 
 --------------------------------------------------------------------------------------------------------
 
 
  INCAR:
-   SYSTEM = Ni_primitive
+   SYSTEM = Ni_FCC_64
    ISTART = 0
    GGA = PE
    ALGO = Normal
@@ -22,13 +22,37 @@
    ISPIN = 2
    MAGMOM = 64*2.0
    ISIF = 2
-   NSW = 0
-   IBRION = -1
+   NSW = 200
+   IBRION = 2
+   POTIM = 0.5
    PREC = NORMAL
    LWAVE = .TRUE.
    LCHARG = .TRUE.
+   NCORE = 12
 
  POTCAR:    PAW_PBE Ni 02Aug2007                  
+ -----------------------------------------------------------------------------
+|                                                                             |
+|           W    W    AA    RRRRR   N    N  II  N    N   GGGG   !!!           |
+|           W    W   A  A   R    R  NN   N  II  NN   N  G    G  !!!           |
+|           W    W  A    A  R    R  N N  N  II  N N  N  G       !!!           |
+|           W WW W  AAAAAA  RRRRR   N  N N  II  N  N N  G  GGG   !            |
+|           WW  WW  A    A  R   R   N   NN  II  N   NN  G    G                |
+|           W    W  A    A  R    R  N    N  II  N    N   GGGG   !!!           |
+|                                                                             |
+|     For optimal performance we recommend to set                             |
+|       NCORE = 2 up to number-of-cores-per-socket                            |
+|     NCORE specifies how many cores store one orbital (NPAR=cpu/NCORE).      |
+|     This setting can greatly improve the performance of VASP for DFT.       |
+|     The default, NCORE=1 might be grossly inefficient on modern             |
+|     multi-core architectures or massively parallel machines. Do your        |
+|     own testing! More info at https://www.vasp.at/wiki/index.php/NCORE      |
+|     Unfortunately you need to use the default for GW and RPA                |
+|     calculations (for HF NCORE is supported but not extensively tested      |
+|     yet).                                                                   |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
  POTCAR:    PAW_PBE Ni 02Aug2007                  
    SHA256 =  0534bc51ca8003dfef23f56753fef9fdd3e22eac8d719fccacb59f3e6b7a69c7 Ni/POTCAR             
    COPYR  = (c) Copyright 02Aug2007 Georg Kresse                                                    
@@ -127,7 +151,7 @@
 
  CHAIN: initializing optimizer
  
- OPT: Using VASP Dynamics algorithm
+ OPT: Using VASP Conjugate-Gradient optimizer
  CHAIN: Read ICHAIN            0
  
  POSCAR: Ni_FCC_64
@@ -461,7 +485,7 @@ Automatic generation of k-mesh.
    NGX,Y,Z   is equivalent  to a cutoff of   8.02,  8.02,  8.02 a.u.
    NGXF,Y,Z  is equivalent  to a cutoff of  16.03, 16.03, 16.03 a.u.
 
- SYSTEM =  Ni_primitive                            
+ SYSTEM =  Ni_FCC_64                               
  POSCAR =  Ni_FCC_64                               
 
  Startparameter for this run:
@@ -490,12 +514,12 @@ Automatic generation of k-mesh.
    ROPT   =    0.00000
  Ionic relaxation
    EDIFFG = 0.1E-05   stopping-criterion for IOM
-   NSW    =      0    number of steps for IOM
-   NBLOCK =      1;   KBLOCK =      1    inner block; outer block 
-   IBRION =     -1    ionic relax: 0-MD 1-quasi-New 2-CG
-   NFREE  =      0    steps in history (QN), initial steepest desc. (CG)
+   NSW    =    200    number of steps for IOM
+   NBLOCK =      1;   KBLOCK =    200    inner block; outer block 
+   IBRION =      2    ionic relax: 0-MD 1-quasi-New 2-CG
+   NFREE  =      1    steps in history (QN), initial steepest desc. (CG)
    ISIF   =      2    stress and relaxation
-   IWAVPR =     10    prediction:  0-non 1-charg 2-wave 3-comb
+   IWAVPR =     11    prediction:  0-non 1-charg 2-wave 3-comb
    ISYM   =      2    0-nonsym 1-usesym 2-fastsym
    LCORR  =      T    Harris-Foulkes like correction to forces
 
@@ -540,7 +564,7 @@ Automatic generation of k-mesh.
      WC   =   100.;   INIMIX=   1;  MIXPRE=   1;  MAXMIX= -45
 
  Intra band minimization:
-   WEIMIN = 0.0000     energy-eigenvalue tresh-hold
+   WEIMIN = 0.0010     energy-eigenvalue tresh-hold
    EBREAK =  0.56E-10  absolut break condition
    DEPER  =   0.30     relativ break condition  
 
@@ -617,7 +641,7 @@ Automatic generation of k-mesh.
 --------------------------------------------------------------------------------------------------------
 
 
- Static calculation
+ conjugate gradient relaxation of ions
  charge density and potential will be updated during run
  spin polarized calculation
  Variant of blocked Davidson
@@ -818,7 +842,7 @@ Automatic generation of k-mesh.
  k-point     7 :   0.5000 0.5000 0.0000  plane waves:   10478
  k-point     8 :  -0.2500 0.5000 0.2500  plane waves:   10412
 
- maximum and minimum number of plane-waves per node :     10478    10368
+ maximum and minimum number of plane-waves per node :       887      849
 
  maximum number of plane-waves:     10478
  maximum index in each direction: 
@@ -826,22 +850,23 @@ Automatic generation of k-mesh.
    IXMIN=  -15   IYMIN=  -15   IZMIN=  -15
 
 
- serial   3D FFT for wavefunctions
+ parallel 3D FFT for wavefunctions:
+    minimum data exchange during FFTs selected (reduces bandwidth)
  parallel 3D FFT for charge:
     minimum data exchange during FFTs selected (reduces bandwidth)
 
 
- total amount of memory used by VASP MPI-rank0   421439. kBytes
+ total amount of memory used by VASP MPI-rank0   153183. kBytes
 =======================================================================
 
    base      :      30000. kBytes
-   nonl-proj :      22804. kBytes
-   fftplans  :       8029. kBytes
-   grid      :      25104. kBytes
-   one-center:       1990. kBytes
-   wavefun   :     333512. kBytes
+   nonl-proj :       1893. kBytes
+   fftplans  :       2803. kBytes
+   grid      :       6137. kBytes
+   one-center:        186. kBytes
+   wavefun   :     112164. kBytes
  
-     INWAV:  cpu time      0.0000: real time      0.0001
+     INWAV:  cpu time      0.0000: real time      0.0002
  Broyden mixing: mesh for mixing (old mesh)
    NGX = 31   NGY = 31   NGZ = 31
   (NGX  = 96   NGY  = 96   NGZ  = 96)
@@ -856,7 +881,7 @@ Automatic generation of k-mesh.
 --------------------------------------------------------------------------------------------------------
 
 
- Maximum index for augmentation-charges         1225 (set IRDMAX)
+ Maximum index for augmentation-charges          313 (set IRDMAX)
 
 
 --------------------------------------------------------------------------------------------------------
@@ -866,7 +891,7 @@ Automatic generation of k-mesh.
  Maximum number of real-space cells 3x 3x 3
  Maximum number of reciprocal cells 3x 3x 3
 
-    FEWALD:  cpu time      0.0042: real time      0.0043
+    FEWALD:  cpu time      0.0022: real time      0.0022
 
 
 --------------------------------------- Ionic step        1  -------------------------------------------
@@ -877,14 +902,14 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(   1)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1192: real time      0.1199
-    SETDIJ:  cpu time      0.0454: real time      0.0456
-     EDDAV:  cpu time     55.7731: real time     56.1059
+    POTLOK:  cpu time      0.0521: real time      0.0525
+    SETDIJ:  cpu time      0.0212: real time      0.0217
+     EDDAV:  cpu time     27.6724: real time     27.8405
  BZINTS: Fermi energy:   25.236905;  640.000000 electrons
          Band energy: 0.107549E+05;  BLOECHL correction:   -0.018091
-       DOS:  cpu time      0.0041: real time      0.0041
+       DOS:  cpu time      0.0027: real time      0.0027
     --------------------------------------------
-      LOOP:  cpu time     55.9418: real time     56.2756
+      LOOP:  cpu time     27.7483: real time     27.9174
 
  eigenvalue-minimisations  : 14336
  total energy-change (2. order) : 0.4778889E+04  (-0.1930356E+05)
@@ -900,7 +925,7 @@ Automatic generation of k-mesh.
   -V(xc)+E(xc)   XCENC  =      2056.12648755
   PAW double counting   =     61599.68120655   -65874.93168554
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =     10754.92712341
+  eigenvalues    EBANDS =     10754.92712340
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -917,12 +942,12 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(   2)  ---------------------------------------
 
 
-     EDDAV:  cpu time     55.5817: real time     55.9149
+     EDDAV:  cpu time     27.5384: real time     27.7051
  BZINTS: Fermi energy:   13.543577;  640.000000 electrons
          Band energy: 0.623668E+04;  BLOECHL correction:   -0.013619
-       DOS:  cpu time      0.0038: real time      0.0038
+       DOS:  cpu time      0.0029: real time      0.0030
     --------------------------------------------
-      LOOP:  cpu time     55.5855: real time     55.9187
+      LOOP:  cpu time     27.5413: real time     27.7080
 
  eigenvalue-minimisations  : 14336
  total energy-change (2. order) :-0.4518251E+04  (-0.4217133E+04)
@@ -955,12 +980,12 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(   3)  ---------------------------------------
 
 
-     EDDAV:  cpu time     54.8924: real time     55.2170
+     EDDAV:  cpu time     27.3459: real time     27.5137
  BZINTS: Fermi energy:   11.965447;  640.000000 electrons
          Band energy: 0.560839E+04;  BLOECHL correction:   -0.205879
-       DOS:  cpu time      0.0040: real time      0.0040
+       DOS:  cpu time      0.0026: real time      0.0026
     --------------------------------------------
-      LOOP:  cpu time     54.8964: real time     55.2209
+      LOOP:  cpu time     27.3485: real time     27.5163
 
  eigenvalue-minimisations  : 14336
  total energy-change (2. order) :-0.6282866E+03  (-0.5075851E+03)
@@ -993,12 +1018,12 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(   4)  ---------------------------------------
 
 
-     EDDAV:  cpu time     58.2025: real time     58.5522
+     EDDAV:  cpu time     28.3505: real time     28.5116
  BZINTS: Fermi energy:   11.919291;  640.000000 electrons
          Band energy: 0.557233E+04;  BLOECHL correction:   -0.266752
-       DOS:  cpu time      0.0039: real time      0.0039
+       DOS:  cpu time      0.0028: real time      0.0028
     --------------------------------------------
-      LOOP:  cpu time     58.2064: real time     58.5561
+      LOOP:  cpu time     28.3533: real time     28.5144
 
  eigenvalue-minimisations  : 15264
  total energy-change (2. order) :-0.3605719E+02  (-0.3516614E+02)
@@ -1031,14 +1056,14 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(   5)  ---------------------------------------
 
 
-     EDDAV:  cpu time     73.2804: real time     73.7176
+     EDDAV:  cpu time     35.7086: real time     35.9142
  BZINTS: Fermi energy:   11.918546;  640.000000 electrons
          Band energy: 0.557180E+04;  BLOECHL correction:   -0.268634
-       DOS:  cpu time      0.0039: real time      0.0039
-    CHARGE:  cpu time      0.6652: real time      0.6693
-    MIXING:  cpu time      0.0043: real time      0.0043
+       DOS:  cpu time      0.0030: real time      0.0030
+    CHARGE:  cpu time      0.4860: real time      0.4888
+    MIXING:  cpu time      0.0024: real time      0.0024
     --------------------------------------------
-      LOOP:  cpu time     73.9538: real time     74.3952
+      LOOP:  cpu time     36.2000: real time     36.4085
 
  eigenvalue-minimisations  : 20344
  total energy-change (2. order) :-0.5284517E+00  (-0.5263431E+00)
@@ -1076,16 +1101,16 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(   6)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1340: real time      0.1382
-    SETDIJ:  cpu time      0.0470: real time      0.0473
-     EDDAV:  cpu time     59.6356: real time     59.9892
+    POTLOK:  cpu time      0.0470: real time      0.0483
+    SETDIJ:  cpu time      0.0208: real time      0.0209
+     EDDAV:  cpu time     28.9781: real time     29.1448
  BZINTS: Fermi energy:    8.267659;  640.000000 electrons
          Band energy: 0.384304E+04;  BLOECHL correction:   -0.239308
-       DOS:  cpu time      0.0034: real time      0.0034
-    CHARGE:  cpu time      0.6932: real time      0.6976
-    MIXING:  cpu time      0.0054: real time      0.0054
+       DOS:  cpu time      0.0030: real time      0.0030
+    CHARGE:  cpu time      0.4754: real time      0.4779
+    MIXING:  cpu time      0.0020: real time      0.0020
     --------------------------------------------
-      LOOP:  cpu time     60.5186: real time     60.8811
+      LOOP:  cpu time     29.5263: real time     29.6969
 
  eigenvalue-minimisations  : 15800
  total energy-change (2. order) : 0.4012663E+02  (-0.5061548E+02)
@@ -1108,9 +1133,9 @@ Automatic generation of k-mesh.
   -Hartree energ DENC   =    -14112.64530458
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1958.44347964
-  PAW double counting   =     65760.48678662   -69757.43742552
+  PAW double counting   =     65760.48678661   -69757.43742552
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      3843.04499546
+  eigenvalues    EBANDS =      3843.04499545
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -1127,16 +1152,16 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(   7)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1155: real time      0.1164
-    SETDIJ:  cpu time      0.0436: real time      0.0438
-     EDDAV:  cpu time     60.3935: real time     60.7542
+    POTLOK:  cpu time      0.0449: real time      0.0460
+    SETDIJ:  cpu time      0.0215: real time      0.0217
+     EDDAV:  cpu time     29.1388: real time     29.3045
  BZINTS: Fermi energy:    9.567296;  640.000000 electrons
          Band energy: 0.459310E+04;  BLOECHL correction:   -0.156314
-       DOS:  cpu time      0.0035: real time      0.0035
-    CHARGE:  cpu time      0.6478: real time      0.6515
-    MIXING:  cpu time      0.0046: real time      0.0046
+       DOS:  cpu time      0.0025: real time      0.0025
+    CHARGE:  cpu time      0.4666: real time      0.4690
+    MIXING:  cpu time      0.0021: real time      0.0023
     --------------------------------------------
-      LOOP:  cpu time     61.2085: real time     61.5740
+      LOOP:  cpu time     29.6764: real time     29.8459
 
  eigenvalue-minimisations  : 16096
  total energy-change (2. order) : 0.1840883E+02  (-0.9907372E+01)
@@ -1178,16 +1203,16 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(   8)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1199: real time      0.1209
-    SETDIJ:  cpu time      0.0501: real time      0.0503
-     EDDAV:  cpu time     62.4988: real time     62.8718
+    POTLOK:  cpu time      0.0449: real time      0.0458
+    SETDIJ:  cpu time      0.0204: real time      0.0205
+     EDDAV:  cpu time     30.3829: real time     30.5541
  BZINTS: Fermi energy:    9.428803;  640.000000 electrons
          Band energy: 0.453875E+04;  BLOECHL correction:   -0.239268
-       DOS:  cpu time      0.0034: real time      0.0034
-    CHARGE:  cpu time      0.6234: real time      0.6264
-    MIXING:  cpu time      0.0048: real time      0.0048
+       DOS:  cpu time      0.0025: real time      0.0025
+    CHARGE:  cpu time      0.4684: real time      0.4706
+    MIXING:  cpu time      0.0024: real time      0.0024
     --------------------------------------------
-      LOOP:  cpu time     63.3003: real time     63.6777
+      LOOP:  cpu time     30.9214: real time     31.0958
 
  eigenvalue-minimisations  : 16952
  total energy-change (2. order) :-0.4000948E+01  (-0.2194879E+00)
@@ -1210,7 +1235,7 @@ Automatic generation of k-mesh.
   -Hartree energ DENC   =    -14467.04459381
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1969.72023040
-  PAW double counting   =     70864.30310044   -75199.43174459
+  PAW double counting   =     70864.30310045   -75199.43174460
   entropy T*S    EENTRO =         0.00000000
   eigenvalues    EBANDS =      4538.75341772
   atomic energy  EATOM  =     68969.65046335
@@ -1229,16 +1254,16 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(   9)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1077: real time      0.1084
-    SETDIJ:  cpu time      0.0491: real time      0.0494
-     EDDAV:  cpu time     63.9332: real time     64.3062
+    POTLOK:  cpu time      0.0454: real time      0.0459
+    SETDIJ:  cpu time      0.0214: real time      0.0215
+     EDDAV:  cpu time     31.2619: real time     31.4384
  BZINTS: Fermi energy:    9.394680;  640.000000 electrons
          Band energy: 0.452345E+04;  BLOECHL correction:   -0.239270
-       DOS:  cpu time      0.0037: real time      0.0037
-    CHARGE:  cpu time      0.6275: real time      0.6309
-    MIXING:  cpu time      0.0051: real time      0.0051
+       DOS:  cpu time      0.0023: real time      0.0035
+    CHARGE:  cpu time      0.4650: real time      0.4673
+    MIXING:  cpu time      0.0022: real time      0.0026
     --------------------------------------------
-      LOOP:  cpu time     64.7263: real time     65.1037
+      LOOP:  cpu time     31.7982: real time     31.9792
 
  eigenvalue-minimisations  : 17560
  total energy-change (2. order) :-0.5816693E+00  (-0.5093538E-01)
@@ -1258,10 +1283,10 @@ Automatic generation of k-mesh.
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14410.29641382
+  -Hartree energ DENC   =    -14410.29641383
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1966.60399369
-  PAW double counting   =     72083.92715071   -76457.96620215
+  PAW double counting   =     72083.92715069   -76457.96620214
   entropy T*S    EENTRO =         0.00000000
   eigenvalues    EBANDS =      4523.45021240
   atomic energy  EATOM  =     68969.65046335
@@ -1280,16 +1305,16 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  10)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1081: real time      0.1094
-    SETDIJ:  cpu time      0.0441: real time      0.0443
-     EDDAV:  cpu time     60.4434: real time     60.8086
+    POTLOK:  cpu time      0.0423: real time      0.0439
+    SETDIJ:  cpu time      0.0208: real time      0.0209
+     EDDAV:  cpu time     29.4497: real time     29.6144
  BZINTS: Fermi energy:    9.372079;  640.000000 electrons
          Band energy: 0.451058E+04;  BLOECHL correction:   -0.235296
-       DOS:  cpu time      0.0037: real time      0.0038
-    CHARGE:  cpu time      0.6342: real time      0.6376
-    MIXING:  cpu time      0.0054: real time      0.0054
+       DOS:  cpu time      0.0029: real time      0.0029
+    CHARGE:  cpu time      0.4746: real time      0.4770
+    MIXING:  cpu time      0.0032: real time      0.0032
     --------------------------------------------
-      LOOP:  cpu time     61.2390: real time     61.6092
+      LOOP:  cpu time     29.9935: real time     30.1622
 
  eigenvalue-minimisations  : 16272
  total energy-change (2. order) :-0.1380643E-01  (-0.1303138E-01)
@@ -1312,7 +1337,7 @@ Automatic generation of k-mesh.
   -Hartree energ DENC   =    -14378.56633970
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.46196955
-  PAW double counting   =     72713.47817612   -77105.24789120
+  PAW double counting   =     72713.47817611   -77105.24789119
   entropy T*S    EENTRO =         0.00000000
   eigenvalues    EBANDS =      4510.57901963
   atomic energy  EATOM  =     68969.65046335
@@ -1331,19 +1356,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  11)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1096: real time      0.1120
-    SETDIJ:  cpu time      0.0437: real time      0.0439
-     EDDAV:  cpu time     57.1758: real time     57.5237
+    POTLOK:  cpu time      0.0433: real time      0.0450
+    SETDIJ:  cpu time      0.0212: real time      0.0214
+     EDDAV:  cpu time     27.4174: real time     27.5712
  BZINTS: Fermi energy:    9.383096;  640.000000 electrons
          Band energy: 0.451237E+04;  BLOECHL correction:   -0.234795
-       DOS:  cpu time      0.0036: real time      0.0036
-    CHARGE:  cpu time      0.6499: real time      0.6533
-    MIXING:  cpu time      0.0057: real time      0.0057
+       DOS:  cpu time      0.0026: real time      0.0026
+    CHARGE:  cpu time      0.4725: real time      0.4748
+    MIXING:  cpu time      0.0028: real time      0.0028
     --------------------------------------------
-      LOOP:  cpu time     57.9882: real time     58.3422
+      LOOP:  cpu time     27.9598: real time     28.1178
 
  eigenvalue-minimisations  : 14904
- total energy-change (2. order) :-0.9289904E-02  (-0.1698860E-02)
+ total energy-change (2. order) :-0.9289902E-02  (-0.1698860E-02)
  number of electron     639.9999688 magnetization      39.7529368
  augmentation part      394.3309639 magnetization      38.0460734
 
@@ -1360,18 +1385,18 @@ Automatic generation of k-mesh.
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14378.70281753
+  -Hartree energ DENC   =    -14378.70281752
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.62461927
-  PAW double counting   =     72806.40473967   -77200.00364515
+  -V(xc)+E(xc)   XCENC  =      1965.62461926
+  PAW double counting   =     72806.40473959   -77200.00364507
   entropy T*S    EENTRO =         0.00000000
   eigenvalues    EBANDS =      4512.37274823
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
-  free energy    TOTEN  =      -350.30499698 eV
+  free energy    TOTEN  =      -350.30499697 eV
 
-  energy without entropy =     -350.30499698  energy(sigma->0) =     -350.30499698
+  energy without entropy =     -350.30499697  energy(sigma->0) =     -350.30499697
 
 
 --------------------------------------------------------------------------------------------------------
@@ -1382,20 +1407,20 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  12)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1110: real time      0.1117
-    SETDIJ:  cpu time      0.0460: real time      0.0462
-     EDDAV:  cpu time     63.8365: real time     64.2221
+    POTLOK:  cpu time      0.0458: real time      0.0491
+    SETDIJ:  cpu time      0.0216: real time      0.0217
+     EDDAV:  cpu time     31.3881: real time     31.5835
  BZINTS: Fermi energy:    9.376382;  640.000000 electrons
          Band energy: 0.450917E+04;  BLOECHL correction:   -0.234650
-       DOS:  cpu time      0.0037: real time      0.0037
-    CHARGE:  cpu time      0.6470: real time      0.6506
-    MIXING:  cpu time      0.0059: real time      0.0060
+       DOS:  cpu time      0.0028: real time      0.0028
+    CHARGE:  cpu time      0.4862: real time      0.4892
+    MIXING:  cpu time      0.0027: real time      0.0027
     --------------------------------------------
-      LOOP:  cpu time     64.6501: real time     65.0403
+      LOOP:  cpu time     31.9472: real time     32.1491
 
  eigenvalue-minimisations  : 17104
  total energy-change (2. order) : 0.1168406E-02  (-0.1397353E-03)
- number of electron     639.9999688 magnetization      39.6017068
+ number of electron     639.9999688 magnetization      39.6017069
  augmentation part      394.4359472 magnetization      37.8953097
 
  Broyden mixing:
@@ -1414,7 +1439,7 @@ Automatic generation of k-mesh.
   -Hartree energ DENC   =    -14373.59329346
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.40768162
-  PAW double counting   =     72908.80827244   -77304.09854564
+  PAW double counting   =     72908.80827222   -77304.09854541
   entropy T*S    EENTRO =         0.00000000
   eigenvalues    EBANDS =      4509.17269793
   atomic energy  EATOM  =     68969.65046335
@@ -1433,21 +1458,21 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  13)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1122: real time      0.1130
-    SETDIJ:  cpu time      0.0443: real time      0.0446
-     EDDAV:  cpu time     68.7063: real time     69.1242
+    POTLOK:  cpu time      0.0452: real time      0.0471
+    SETDIJ:  cpu time      0.0214: real time      0.0215
+     EDDAV:  cpu time     33.8556: real time     34.0645
  BZINTS: Fermi energy:    9.372903;  640.000000 electrons
          Band energy: 0.450784E+04;  BLOECHL correction:   -0.234713
-       DOS:  cpu time      0.0035: real time      0.0035
-    CHARGE:  cpu time      0.7020: real time      0.7061
-    MIXING:  cpu time      0.0074: real time      0.0075
+       DOS:  cpu time      0.0024: real time      0.0032
+    CHARGE:  cpu time      0.4880: real time      0.4909
+    MIXING:  cpu time      0.0029: real time      0.0029
     --------------------------------------------
-      LOOP:  cpu time     69.5758: real time     69.9989
+      LOOP:  cpu time     34.4155: real time     34.6301
 
  eigenvalue-minimisations  : 18752
- total energy-change (2. order) :-0.1042654E-03  (-0.3130846E-04)
+ total energy-change (2. order) :-0.1042679E-03  (-0.3130847E-04)
  number of electron     639.9999687 magnetization      39.6022573
- augmentation part      394.4841425 magnetization      37.8993956
+ augmentation part      394.4841425 magnetization      37.8993955
 
  Broyden mixing:
   rms(total) = 0.55307E-02    rms(broyden)= 0.55296E-02
@@ -1462,12 +1487,12 @@ Automatic generation of k-mesh.
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.13279363
+  -Hartree energ DENC   =    -14371.13279367
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.25368172
-  PAW double counting   =     72967.49663778   -77363.75881294
+  -V(xc)+E(xc)   XCENC  =      1965.25368173
+  PAW double counting   =     72967.49663551   -77363.75881065
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4507.83799570
+  eigenvalues    EBANDS =      4507.83799572
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -1484,19 +1509,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  14)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1219: real time      0.1228
-    SETDIJ:  cpu time      0.0451: real time      0.0453
-     EDDAV:  cpu time     57.9141: real time     58.2652
+    POTLOK:  cpu time      0.0447: real time      0.0458
+    SETDIJ:  cpu time      0.0206: real time      0.0208
+     EDDAV:  cpu time     28.2727: real time     28.4459
  BZINTS: Fermi energy:    9.373549;  640.000000 electrons
          Band energy: 0.450812E+04;  BLOECHL correction:   -0.234732
-       DOS:  cpu time      0.0040: real time      0.0041
-    CHARGE:  cpu time      0.6915: real time      0.6954
-    MIXING:  cpu time      0.0060: real time      0.0060
+       DOS:  cpu time      0.0029: real time      0.0029
+    CHARGE:  cpu time      0.4878: real time      0.4906
+    MIXING:  cpu time      0.0036: real time      0.0036
     --------------------------------------------
-      LOOP:  cpu time     58.7826: real time     59.1388
+      LOOP:  cpu time     28.8323: real time     29.0096
 
  eigenvalue-minimisations  : 15104
- total energy-change (2. order) :-0.1965827E-04  (-0.8245138E-05)
+ total energy-change (2. order) :-0.1965644E-04  (-0.8245162E-05)
  number of electron     639.9999687 magnetization      39.6210619
  augmentation part      394.4732536 magnetization      37.9167303
 
@@ -1513,12 +1538,12 @@ Automatic generation of k-mesh.
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.11722305
+  -Hartree energ DENC   =    -14371.11722361
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.25694251
-  PAW double counting   =     72987.68465895   -77384.24775871
+  -V(xc)+E(xc)   XCENC  =      1965.25694253
+  PAW double counting   =     72987.68464085   -77384.24774024
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.12006928
+  eigenvalues    EBANDS =      4508.12006945
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -1535,19 +1560,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  15)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1084: real time      0.1094
-    SETDIJ:  cpu time      0.0446: real time      0.0448
-     EDDAV:  cpu time     64.0621: real time     64.4423
+    POTLOK:  cpu time      0.0476: real time      0.0487
+    SETDIJ:  cpu time      0.0213: real time      0.0214
+     EDDAV:  cpu time     31.4733: real time     31.6662
  BZINTS: Fermi energy:    9.374130;  640.000000 electrons
          Band energy: 0.450835E+04;  BLOECHL correction:   -0.234729
-       DOS:  cpu time      0.0036: real time      0.0036
-    CHARGE:  cpu time      0.6350: real time      0.6385
-    MIXING:  cpu time      0.0069: real time      0.0069
+       DOS:  cpu time      0.0030: real time      0.0030
+    CHARGE:  cpu time      0.4824: real time      0.4854
+    MIXING:  cpu time      0.0040: real time      0.0040
     --------------------------------------------
-      LOOP:  cpu time     64.8606: real time     65.2456
+      LOOP:  cpu time     32.0315: real time     32.2286
 
  eigenvalue-minimisations  : 17288
- total energy-change (2. order) : 0.3112335E-04  (-0.1308076E-05)
+ total energy-change (2. order) : 0.3112361E-04  (-0.1308114E-05)
  number of electron     639.9999687 magnetization      39.6260589
  augmentation part      394.4648913 magnetization      37.9212326
 
@@ -1564,12 +1589,12 @@ Automatic generation of k-mesh.
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.47919476
+  -Hartree energ DENC   =    -14371.47919456
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.27913022
-  PAW double counting   =     72990.47566361   -77386.92652458
+  -V(xc)+E(xc)   XCENC  =      1965.27913021
+  PAW double counting   =     72990.47566541   -77386.92652632
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.34764561
+  eigenvalues    EBANDS =      4508.34764536
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -1586,42 +1611,42 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  16)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1108: real time      0.1115
-    SETDIJ:  cpu time      0.0437: real time      0.0439
-     EDDAV:  cpu time     58.0464: real time     58.3951
+    POTLOK:  cpu time      0.0465: real time      0.0472
+    SETDIJ:  cpu time      0.0202: real time      0.0204
+     EDDAV:  cpu time     28.2769: real time     28.4505
  BZINTS: Fermi energy:    9.374363;  640.000000 electrons
          Band energy: 0.450843E+04;  BLOECHL correction:   -0.234722
-       DOS:  cpu time      0.0035: real time      0.0035
-    CHARGE:  cpu time      0.6827: real time      0.6869
-    MIXING:  cpu time      0.0068: real time      0.0069
+       DOS:  cpu time      0.0025: real time      0.0025
+    CHARGE:  cpu time      0.4807: real time      0.4836
+    MIXING:  cpu time      0.0041: real time      0.0041
     --------------------------------------------
-      LOOP:  cpu time     58.8940: real time     59.2478
+      LOOP:  cpu time     28.8310: real time     29.0082
 
- eigenvalue-minimisations  : 15288
- total energy-change (2. order) : 0.2372882E-04  ( 0.2755675E-06)
+ eigenvalue-minimisations  : 15272
+ total energy-change (2. order) : 0.2372811E-04  ( 0.2755193E-06)
  number of electron     639.9999688 magnetization      39.6266254
  augmentation part      394.4630346 magnetization      37.9204623
 
  Broyden mixing:
-  rms(total) = 0.55465E-03    rms(broyden)= 0.53101E-03
+  rms(total) = 0.55465E-03    rms(broyden)= 0.53100E-03
   rms(prec ) = 0.56611E-03
   weight for this iteration     100.00
 
  eigenvalues of (default mixing * dielectric matrix)
   average eigenvalue GAMMA=   1.2125
   2.8594  2.2853  1.9169  1.4415  0.9953  0.8678  0.7895  0.6652  0.6179  0.5759
-  0.3233
+  0.3234
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.71673113
+  -Hartree energ DENC   =    -14371.71673041
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29157130
-  PAW double counting   =     72991.11073477   -77387.41603719
+  -V(xc)+E(xc)   XCENC  =      1965.29157127
+  PAW double counting   =     72991.11074988   -77387.41605269
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.42720607
+  eigenvalues    EBANDS =      4508.42720577
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -1638,21 +1663,21 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  17)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1125: real time      0.1133
-    SETDIJ:  cpu time      0.0508: real time      0.0511
-     EDDAV:  cpu time     42.2158: real time     42.4740
+    POTLOK:  cpu time      0.0460: real time      0.0473
+    SETDIJ:  cpu time      0.0210: real time      0.0211
+     EDDAV:  cpu time     20.0925: real time     20.2111
  BZINTS: Fermi energy:    9.374351;  640.000000 electrons
          Band energy: 0.450842E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0038: real time      0.0039
-    CHARGE:  cpu time      0.6537: real time      0.6573
-    MIXING:  cpu time      0.0074: real time      0.0075
+       DOS:  cpu time      0.0024: real time      0.0024
+    CHARGE:  cpu time      0.4947: real time      0.4974
+    MIXING:  cpu time      0.0035: real time      0.0035
     --------------------------------------------
-      LOOP:  cpu time     43.0440: real time     43.3070
+      LOOP:  cpu time     20.6600: real time     20.7829
 
- eigenvalue-minimisations  :  9640
- total energy-change (2. order) :-0.2478977E-05  (-0.1430399E-07)
+ eigenvalue-minimisations  :  9632
+ total energy-change (2. order) :-0.2479093E-05  (-0.1436522E-07)
  number of electron     639.9999688 magnetization      39.6266714
- augmentation part      394.4633082 magnetization      37.9205143
+ augmentation part      394.4633082 magnetization      37.9205142
 
  Broyden mixing:
   rms(total) = 0.41392E-03    rms(broyden)= 0.41113E-03
@@ -1661,19 +1686,19 @@ Automatic generation of k-mesh.
 
  eigenvalues of (default mixing * dielectric matrix)
   average eigenvalue GAMMA=   1.2095
-  2.9123  2.0551  2.0551  1.2201  1.1167  1.1167  0.7583  0.7583  0.6725  0.6725
+  2.9123  2.0551  2.0551  1.2201  1.1168  1.1168  0.7583  0.7583  0.6725  0.6725
   0.6010  0.5752
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.70809408
+  -Hartree energ DENC   =    -14371.70809398
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29139643
-  PAW double counting   =     72991.74603483   -77388.05353360
+  PAW double counting   =     72991.74603848   -77388.05353732
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.42093777
+  eigenvalues    EBANDS =      4508.42093774
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -1690,25 +1715,25 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  18)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1131: real time      0.1139
-    SETDIJ:  cpu time      0.0449: real time      0.0451
-     EDDAV:  cpu time     35.2613: real time     35.4759
+    POTLOK:  cpu time      0.0442: real time      0.0451
+    SETDIJ:  cpu time      0.0211: real time      0.0212
+     EDDAV:  cpu time     17.4567: real time     17.5610
  BZINTS: Fermi energy:    9.374347;  640.000000 electrons
          Band energy: 0.450842E+04;  BLOECHL correction:   -0.234727
-       DOS:  cpu time      0.0038: real time      0.0038
-    CHARGE:  cpu time      0.6404: real time      0.6439
-    MIXING:  cpu time      0.0067: real time      0.0067
+       DOS:  cpu time      0.0026: real time      0.0026
+    CHARGE:  cpu time      0.4914: real time      0.4940
+    MIXING:  cpu time      0.0045: real time      0.0045
     --------------------------------------------
-      LOOP:  cpu time     36.0702: real time     36.2893
+      LOOP:  cpu time     18.0205: real time     18.1285
 
  eigenvalue-minimisations  :  7648
- total energy-change (2. order) :-0.2208602E-05  ( 0.1097307E-06)
- number of electron     639.9999687 magnetization      39.6295331
- augmentation part      394.4620479 magnetization      37.9246157
+ total energy-change (2. order) :-0.2209068E-05  ( 0.1096776E-06)
+ number of electron     639.9999687 magnetization      39.6295332
+ augmentation part      394.4620479 magnetization      37.9246158
 
  Broyden mixing:
-  rms(total) = 0.43501E-03    rms(broyden)= 0.40963E-03
-  rms(prec ) = 0.42007E-03
+  rms(total) = 0.43502E-03    rms(broyden)= 0.40963E-03
+  rms(prec ) = 0.42008E-03
   weight for this iteration     100.00
 
  eigenvalues of (default mixing * dielectric matrix)
@@ -1720,12 +1745,12 @@ Automatic generation of k-mesh.
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.69777112
+  -Hartree energ DENC   =    -14371.69776915
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29094570
-  PAW double counting   =     72992.01621194   -77388.33413204
+  -V(xc)+E(xc)   XCENC  =      1965.29094561
+  PAW double counting   =     72992.01622813   -77388.33414953
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.42148465
+  eigenvalues    EBANDS =      4508.42148408
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -1742,19 +1767,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  19)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1099: real time      0.1107
-    SETDIJ:  cpu time      0.0441: real time      0.0443
-     EDDAV:  cpu time     37.3320: real time     37.5611
+    POTLOK:  cpu time      0.0476: real time      0.0483
+    SETDIJ:  cpu time      0.0221: real time      0.0222
+     EDDAV:  cpu time     18.0135: real time     18.1207
  BZINTS: Fermi energy:    9.374358;  640.000000 electrons
          Band energy: 0.450842E+04;  BLOECHL correction:   -0.234720
-       DOS:  cpu time      0.0038: real time      0.0039
-    CHARGE:  cpu time      0.6445: real time      0.6482
-    MIXING:  cpu time      0.0071: real time      0.0072
+       DOS:  cpu time      0.0026: real time      0.0026
+    CHARGE:  cpu time      0.4942: real time      0.4970
+    MIXING:  cpu time      0.0041: real time      0.0042
     --------------------------------------------
-      LOOP:  cpu time     38.1414: real time     38.3753
+      LOOP:  cpu time     18.5842: real time     18.6950
 
- eigenvalue-minimisations  :  8072
- total energy-change (2. order) : 0.6881790E-05  ( 0.1437378E-06)
+ eigenvalue-minimisations  :  8064
+ total energy-change (2. order) : 0.6881717E-05  ( 0.1436853E-06)
  number of electron     639.9999688 magnetization      39.6292462
  augmentation part      394.4632513 magnetization      37.9232004
 
@@ -1765,19 +1790,19 @@ Automatic generation of k-mesh.
 
  eigenvalues of (default mixing * dielectric matrix)
   average eigenvalue GAMMA=   1.1861
-  2.6820  2.2731  2.0738  1.8513  1.5450  1.0530  0.8979  0.7721  0.6613  0.6226
+  2.6820  2.2733  2.0735  1.8514  1.5450  1.0530  0.8979  0.7721  0.6613  0.6226
   0.5986  0.5986  0.4877  0.4877
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.72055210
+  -Hartree energ DENC   =    -14371.72055398
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29278670
-  PAW double counting   =     72991.23784660   -77387.53163302
+  -V(xc)+E(xc)   XCENC  =      1965.29278681
+  PAW double counting   =     72991.23781511   -77387.53160082
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.41829784
+  eigenvalues    EBANDS =      4508.41829890
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -1794,42 +1819,42 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  20)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1084: real time      0.1091
-    SETDIJ:  cpu time      0.0450: real time      0.0453
-     EDDAV:  cpu time     35.9129: real time     36.1307
+    POTLOK:  cpu time      0.0487: real time      0.0501
+    SETDIJ:  cpu time      0.0220: real time      0.0221
+     EDDAV:  cpu time     17.3416: real time     17.4477
  BZINTS: Fermi energy:    9.374387;  640.000000 electrons
          Band energy: 0.450843E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0035: real time      0.0035
-    CHARGE:  cpu time      0.6832: real time      0.6873
-    MIXING:  cpu time      0.0082: real time      0.0082
+       DOS:  cpu time      0.0029: real time      0.0029
+    CHARGE:  cpu time      0.4950: real time      0.4976
+    MIXING:  cpu time      0.0042: real time      0.0042
     --------------------------------------------
-      LOOP:  cpu time     36.7611: real time     36.9841
+      LOOP:  cpu time     17.9143: real time     18.0245
 
  eigenvalue-minimisations  :  7648
- total energy-change (2. order) :-0.1818931E-05  (-0.5941127E-08)
- number of electron     639.9999688 magnetization      39.6291954
- augmentation part      394.4628622 magnetization      37.9231139
+ total energy-change (2. order) :-0.1818829E-05  (-0.5992185E-08)
+ number of electron     639.9999688 magnetization      39.6291955
+ augmentation part      394.4628621 magnetization      37.9231139
 
  Broyden mixing:
   rms(total) = 0.29339E-03    rms(broyden)= 0.29172E-03
-  rms(prec ) = 0.31874E-03
+  rms(prec ) = 0.31873E-03
   weight for this iteration     100.00
 
  eigenvalues of (default mixing * dielectric matrix)
   average eigenvalue GAMMA=   1.1779
-  2.5830  2.4567  2.4567  1.8608  1.5116  1.0469  0.9418  0.7952  0.6783  0.6783
+  2.5828  2.4568  2.4568  1.8608  1.5115  1.0469  0.9419  0.7952  0.6783  0.6783
   0.6084  0.6084  0.5764  0.4330  0.4330
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74101439
+  -Hartree energ DENC   =    -14371.74101626
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29365180
-  PAW double counting   =     72991.31692195   -77387.60667516
+  -V(xc)+E(xc)   XCENC  =      1965.29365190
+  PAW double counting   =     72991.31689558   -77387.60664821
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43385999
+  eigenvalues    EBANDS =      4508.43386118
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -1846,21 +1871,21 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  21)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1075: real time      0.1082
-    SETDIJ:  cpu time      0.0504: real time      0.0507
-     EDDAV:  cpu time     36.5104: real time     36.7365
+    POTLOK:  cpu time      0.0460: real time      0.0465
+    SETDIJ:  cpu time      0.0211: real time      0.0212
+     EDDAV:  cpu time     17.3604: real time     17.4648
  BZINTS: Fermi energy:    9.374398;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0040: real time      0.0040
-    CHARGE:  cpu time      0.6849: real time      0.6888
-    MIXING:  cpu time      0.0087: real time      0.0088
+       DOS:  cpu time      0.0023: real time      0.0023
+    CHARGE:  cpu time      0.4879: real time      0.4904
+    MIXING:  cpu time      0.0043: real time      0.0043
     --------------------------------------------
-      LOOP:  cpu time     37.3658: real time     37.5969
+      LOOP:  cpu time     17.9219: real time     18.0295
 
- eigenvalue-minimisations  :  7544
- total energy-change (2. order) :-0.3639143E-06  ( 0.9484263E-08)
+ eigenvalue-minimisations  :  7536
+ total energy-change (2. order) :-0.3641617E-06  ( 0.9438455E-08)
  number of electron     639.9999687 magnetization      39.6291439
- augmentation part      394.4613824 magnetization      37.9243055
+ augmentation part      394.4613823 magnetization      37.9243055
 
  Broyden mixing:
   rms(total) = 0.29790E-03    rms(broyden)= 0.25543E-03
@@ -1870,19 +1895,19 @@ Automatic generation of k-mesh.
 
  eigenvalues of (default mixing * dielectric matrix)
   average eigenvalue GAMMA=   1.1650
-  2.5662  2.4491  2.4491  1.7943  1.5745  1.0198  1.0089  1.0089  0.7469  0.7098
+  2.5662  2.4491  2.4491  1.7945  1.5743  1.0198  1.0085  1.0085  0.7469  0.7098
   0.6437  0.6437  0.5852  0.6088  0.4159  0.4159
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74655191
+  -Hartree energ DENC   =    -14371.74655341
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29392534
-  PAW double counting   =     72991.36334969   -77387.65314767
+  -V(xc)+E(xc)   XCENC  =      1965.29392543
+  PAW double counting   =     72991.36332691   -77387.65312440
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43916838
+  eigenvalues    EBANDS =      4508.43916931
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -1899,43 +1924,43 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  22)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1103: real time      0.1112
-    SETDIJ:  cpu time      0.0505: real time      0.0508
-     EDDAV:  cpu time     35.6010: real time     35.8190
+    POTLOK:  cpu time      0.0470: real time      0.0475
+    SETDIJ:  cpu time      0.0214: real time      0.0215
+     EDDAV:  cpu time     17.1799: real time     17.2835
  BZINTS: Fermi energy:    9.374392;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234723
-       DOS:  cpu time      0.0033: real time      0.0033
-    CHARGE:  cpu time      0.6947: real time      0.6991
-    MIXING:  cpu time      0.0102: real time      0.0103
+       DOS:  cpu time      0.0023: real time      0.0023
+    CHARGE:  cpu time      0.4938: real time      0.4965
+    MIXING:  cpu time      0.0050: real time      0.0050
     --------------------------------------------
-      LOOP:  cpu time     36.4699: real time     36.6937
+      LOOP:  cpu time     17.7493: real time     17.8565
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) : 0.1303953E-05  ( 0.7048144E-07)
+ total energy-change (2. order) : 0.1304827E-05  ( 0.7043557E-07)
  number of electron     639.9999688 magnetization      39.6291789
  augmentation part      394.4627117 magnetization      37.9230181
 
  Broyden mixing:
-  rms(total) = 0.28961E-03    rms(broyden)= 0.25945E-03
+  rms(total) = 0.28960E-03    rms(broyden)= 0.25945E-03
   rms(prec ) = 0.28117E-03
   weight for this iteration     100.00
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
   average eigenvalue GAMMA=   1.1085
-  2.5765  2.5765  2.5531  1.8339  1.5349  1.0526  0.9429  0.8138  0.8138  0.6631
-  0.6168  0.5794  0.5794  0.5631  0.4320  0.4320  0.2802
+  2.5767  2.5767  2.5529  1.8340  1.5348  1.0527  0.9434  0.8135  0.8135  0.6631
+  0.6168  0.5792  0.5792  0.5628  0.4321  0.4321  0.2808
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74403443
+  -Hartree energ DENC   =    -14371.74403429
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29372255
-  PAW double counting   =     72991.35764267   -77387.64697361
+  -V(xc)+E(xc)   XCENC  =      1965.29372254
+  PAW double counting   =     72991.35762430   -77387.64695527
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43638797
+  eigenvalues    EBANDS =      4508.43638786
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -1952,42 +1977,42 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  23)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1195: real time      0.1204
-    SETDIJ:  cpu time      0.0436: real time      0.0438
-     EDDAV:  cpu time     34.5888: real time     34.7964
+    POTLOK:  cpu time      0.0467: real time      0.0473
+    SETDIJ:  cpu time      0.0217: real time      0.0218
+     EDDAV:  cpu time     17.4199: real time     17.5258
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0037: real time      0.0037
-    CHARGE:  cpu time      0.6472: real time      0.6508
-    MIXING:  cpu time      0.0096: real time      0.0097
+       DOS:  cpu time      0.0031: real time      0.0031
+    CHARGE:  cpu time      0.4939: real time      0.4969
+    MIXING:  cpu time      0.0055: real time      0.0056
     --------------------------------------------
-      LOOP:  cpu time     35.4124: real time     35.6248
+      LOOP:  cpu time     17.9909: real time     18.1004
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) :-0.1302193E-05  (-0.4062985E-08)
+ total energy-change (2. order) :-0.1302586E-05  (-0.4100301E-08)
  number of electron     639.9999688 magnetization      39.6291890
  augmentation part      394.4626863 magnetization      37.9230814
 
  Broyden mixing:
-  rms(total) = 0.24111E-03    rms(broyden)= 0.23935E-03
-  rms(prec ) = 0.25890E-03
+  rms(total) = 0.24110E-03    rms(broyden)= 0.23934E-03
+  rms(prec ) = 0.25889E-03
   weight for this iteration     100.00
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.0995
-  2.6301  2.6301  2.5609  1.8440  1.5149  1.1201  1.0480  0.9010  0.7680  0.6696
+  average eigenvalue GAMMA=   1.0994
+  2.6302  2.6302  2.5608  1.8440  1.5149  1.1201  1.0480  0.9008  0.7680  0.6696
   0.6696  0.6018  0.6018  0.5882  0.4890  0.4890  0.3320  0.3320
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74641720
+  -Hartree energ DENC   =    -14371.74641761
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29389123
-  PAW double counting   =     72991.39734097   -77387.68702810
+  -V(xc)+E(xc)   XCENC  =      1965.29389125
+  PAW double counting   =     72991.39732841   -77387.68701551
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43895694
+  eigenvalues    EBANDS =      4508.43895731
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2004,43 +2029,43 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  24)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1103: real time      0.1111
-    SETDIJ:  cpu time      0.0434: real time      0.0436
-     EDDAV:  cpu time     34.7202: real time     34.9281
+    POTLOK:  cpu time      0.0466: real time      0.0471
+    SETDIJ:  cpu time      0.0210: real time      0.0211
+     EDDAV:  cpu time     17.2585: real time     17.3632
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0035: real time      0.0035
-    CHARGE:  cpu time      0.6345: real time      0.6380
-    MIXING:  cpu time      0.0104: real time      0.0105
+       DOS:  cpu time      0.0025: real time      0.0026
+    CHARGE:  cpu time      0.4913: real time      0.4939
+    MIXING:  cpu time      0.0051: real time      0.0052
     --------------------------------------------
-      LOOP:  cpu time     35.5224: real time     35.7347
+      LOOP:  cpu time     17.8250: real time     17.9330
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) :-0.1403096E-06  ( 0.2746354E-07)
+ total energy-change (2. order) :-0.1408916E-06  ( 0.2743389E-07)
  number of electron     639.9999687 magnetization      39.6291359
- augmentation part      394.4613946 magnetization      37.9242907
+ augmentation part      394.4613946 magnetization      37.9242906
 
  Broyden mixing:
-  rms(total) = 0.30523E-03    rms(broyden)= 0.26241E-03
+  rms(total) = 0.30524E-03    rms(broyden)= 0.26241E-03
   rms(prec ) = 0.28473E-03
   weight for this iteration     100.00
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
   average eigenvalue GAMMA=   1.0760
-  2.6620  2.5896  2.5896  1.7929  1.5995  1.2360  0.9816  0.9816  0.4854  0.4854
-  0.7274  0.7049  0.6344  0.6344  0.5994  0.5471  0.5471  0.3227  0.3227
+  2.6619  2.5897  2.5897  1.7930  1.5994  1.2358  0.9815  0.9815  0.4854  0.4854
+  0.7275  0.7047  0.6344  0.6344  0.5994  0.5471  0.5471  0.3227  0.3227
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74639382
+  -Hartree energ DENC   =    -14371.74639406
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29390816
-  PAW double counting   =     72991.38365402   -77387.67354626
+  -V(xc)+E(xc)   XCENC  =      1965.29390817
+  PAW double counting   =     72991.38363976   -77387.67353189
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43912160
+  eigenvalues    EBANDS =      4508.43912172
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2057,43 +2082,43 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  25)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1147: real time      0.1155
-    SETDIJ:  cpu time      0.0437: real time      0.0439
-     EDDAV:  cpu time     35.1075: real time     35.3209
+    POTLOK:  cpu time      0.0460: real time      0.0470
+    SETDIJ:  cpu time      0.0214: real time      0.0215
+     EDDAV:  cpu time     17.2480: real time     17.3529
  BZINTS: Fermi energy:    9.374394;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0036: real time      0.0037
-    CHARGE:  cpu time      0.6473: real time      0.6510
-    MIXING:  cpu time      0.0109: real time      0.0110
+       DOS:  cpu time      0.0027: real time      0.0027
+    CHARGE:  cpu time      0.4933: real time      0.4958
+    MIXING:  cpu time      0.0054: real time      0.0054
     --------------------------------------------
-      LOOP:  cpu time     35.9278: real time     36.1460
+      LOOP:  cpu time     17.8167: real time     17.9254
 
- eigenvalue-minimisations  :  7552
- total energy-change (2. order) : 0.1146109E-05  ( 0.4739078E-07)
+ eigenvalue-minimisations  :  7544
+ total energy-change (2. order) : 0.1144479E-05  ( 0.4735942E-07)
  number of electron     639.9999688 magnetization      39.6291807
  augmentation part      394.4626590 magnetization      37.9229968
 
  Broyden mixing:
-  rms(total) = 0.27113E-03    rms(broyden)= 0.23867E-03
-  rms(prec ) = 0.25828E-03
+  rms(total) = 0.27112E-03    rms(broyden)= 0.23867E-03
+  rms(prec ) = 0.25827E-03
   weight for this iteration     100.00
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
   average eigenvalue GAMMA=   1.0915
-  2.8551  2.5747  2.5747  1.7733  1.7733  1.4606  1.0051  0.9181  0.7513  0.7513
+  2.8551  2.5747  2.5747  1.7731  1.7731  1.4605  1.0051  0.9180  0.7513  0.7513
   0.7744  0.6727  0.6727  0.5804  0.6086  0.6086  0.4459  0.4459  0.2917  0.2917
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74529571
+  -Hartree energ DENC   =    -14371.74529594
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29376340
-  PAW double counting   =     72991.38129621   -77387.67115259
+  PAW double counting   =     72991.38129065   -77387.67114706
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43813354
+  eigenvalues    EBANDS =      4508.43813378
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2110,44 +2135,44 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  26)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1088: real time      0.1096
-    SETDIJ:  cpu time      0.0440: real time      0.0442
-     EDDAV:  cpu time     34.7250: real time     34.9326
+    POTLOK:  cpu time      0.0439: real time      0.0444
+    SETDIJ:  cpu time      0.0213: real time      0.0215
+     EDDAV:  cpu time     17.2620: real time     17.3661
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0035: real time      0.0048
-    CHARGE:  cpu time      0.6576: real time      0.6612
-    MIXING:  cpu time      0.0108: real time      0.0113
+       DOS:  cpu time      0.0026: real time      0.0026
+    CHARGE:  cpu time      0.4952: real time      0.4977
+    MIXING:  cpu time      0.0067: real time      0.0071
     --------------------------------------------
-      LOOP:  cpu time     35.5497: real time     35.7638
+      LOOP:  cpu time     17.8317: real time     17.9394
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) :-0.1170920E-05  ( 0.9656689E-09)
- number of electron     639.9999687 magnetization      39.6291595
- augmentation part      394.4614002 magnetization      37.9243099
+ total energy-change (2. order) :-0.1170047E-05  ( 0.9483320E-09)
+ number of electron     639.9999687 magnetization      39.6291594
+ augmentation part      394.4614002 magnetization      37.9243098
 
  Broyden mixing:
   rms(total) = 0.30269E-03    rms(broyden)= 0.27074E-03
-  rms(prec ) = 0.29306E-03
+  rms(prec ) = 0.29307E-03
   weight for this iteration     100.00
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.0651
-  2.8084  2.5773  2.5773  1.7597  1.7597  1.4421  0.7938  0.7938  1.0050  0.9613
-  0.4529  0.4529  0.7653  0.6790  0.6478  0.6155  0.6155  0.5702  0.4887  0.3001
+  average eigenvalue GAMMA=   1.0650
+  2.8084  2.5774  2.5774  1.7594  1.7594  1.4420  0.7938  0.7938  1.0049  0.9612
+  0.4529  0.4529  0.7653  0.6789  0.6478  0.6155  0.6155  0.5702  0.4886  0.3001
   0.3001
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74654200
+  -Hartree energ DENC   =    -14371.74654225
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29389105
-  PAW double counting   =     72991.38374988   -77387.67369907
+  -V(xc)+E(xc)   XCENC  =      1965.29389106
+  PAW double counting   =     72991.38374254   -77387.67369164
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43934380
+  eigenvalues    EBANDS =      4508.43934396
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2164,31 +2189,31 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  27)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1060: real time      0.1079
-    SETDIJ:  cpu time      0.0482: real time      0.0485
-     EDDAV:  cpu time     34.8734: real time     35.0800
+    POTLOK:  cpu time      0.0462: real time      0.0474
+    SETDIJ:  cpu time      0.0214: real time      0.0215
+     EDDAV:  cpu time     17.2773: real time     17.3825
  BZINTS: Fermi energy:    9.374396;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0041: real time      0.0051
-    CHARGE:  cpu time      0.6793: real time      0.6834
-    MIXING:  cpu time      0.0111: real time      0.0111
+       DOS:  cpu time      0.0024: real time      0.0024
+    CHARGE:  cpu time      0.4927: real time      0.4955
+    MIXING:  cpu time      0.0059: real time      0.0060
     --------------------------------------------
-      LOOP:  cpu time     35.7222: real time     35.9361
+      LOOP:  cpu time     17.8458: real time     17.9552
 
- eigenvalue-minimisations  :  7552
- total energy-change (2. order) : 0.1142762E-05  ( 0.4068032E-07)
+ eigenvalue-minimisations  :  7544
+ total energy-change (2. order) : 0.1143868E-05  ( 0.4065819E-07)
  number of electron     639.9999688 magnetization      39.6291858
  augmentation part      394.4626387 magnetization      37.9229970
 
  Broyden mixing:
-  rms(total) = 0.26717E-03    rms(broyden)= 0.23097E-03
-  rms(prec ) = 0.24961E-03
+  rms(total) = 0.26716E-03    rms(broyden)= 0.23096E-03
+  rms(prec ) = 0.24960E-03
   weight for this iteration     100.00
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
   average eigenvalue GAMMA=   1.0764
-  2.7948  2.5756  2.5756  1.7625  1.7625  1.4773  1.1733  1.1733  1.0482  0.9695
+  2.7947  2.5756  2.5756  1.7622  1.7622  1.4772  1.1733  1.1733  1.0481  0.9695
   0.7598  0.7039  0.6370  0.6370  0.5965  0.5887  0.5887  0.4606  0.4606  0.3009
   0.3009  0.3345
 
@@ -2196,12 +2221,12 @@ Automatic generation of k-mesh.
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74607897
+  -Hartree energ DENC   =    -14371.74607901
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29379777
-  PAW double counting   =     72991.37874050   -77387.66859353
+  PAW double counting   =     72991.37873752   -77387.66859057
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43887904
+  eigenvalues    EBANDS =      4508.43887910
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2218,21 +2243,21 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  28)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1103: real time      0.1119
-    SETDIJ:  cpu time      0.0534: real time      0.0540
-     EDDAV:  cpu time     34.8674: real time     35.0720
+    POTLOK:  cpu time      0.0461: real time      0.0466
+    SETDIJ:  cpu time      0.0214: real time      0.0216
+     EDDAV:  cpu time     17.2743: real time     17.3786
  BZINTS: Fermi energy:    9.374398;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0036: real time      0.0036
-    CHARGE:  cpu time      0.6655: real time      0.6689
-    MIXING:  cpu time      0.0136: real time      0.0136
+       DOS:  cpu time      0.0026: real time      0.0026
+    CHARGE:  cpu time      0.4953: real time      0.4979
+    MIXING:  cpu time      0.0067: real time      0.0067
     --------------------------------------------
-      LOOP:  cpu time     35.7137: real time     35.9241
+      LOOP:  cpu time     17.8463: real time     17.9540
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) :-0.1160268E-05  ( 0.3716452E-08)
+ total energy-change (2. order) :-0.1160792E-05  ( 0.3703304E-08)
  number of electron     639.9999687 magnetization      39.6291668
- augmentation part      394.4613947 magnetization      37.9243157
+ augmentation part      394.4613947 magnetization      37.9243156
 
  Broyden mixing:
   rms(total) = 0.30477E-03    rms(broyden)= 0.27354E-03
@@ -2241,21 +2266,21 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.1040
-  2.9040  2.5677  2.5677  1.8363  1.8363  1.5014  1.5014  1.5203  1.0743  0.9650
-  0.7613  0.5739  0.5739  0.6931  0.6336  0.6336  0.5971  0.5657  0.5657  0.4611
+  average eigenvalue GAMMA=   1.1039
+  2.9035  2.5677  2.5677  1.8356  1.8356  1.5015  1.5015  1.5203  1.0742  0.9650
+  0.7613  0.5737  0.5737  0.6931  0.6336  0.6336  0.5971  0.5657  0.5657  0.4611
   0.4611  0.2983  0.2983
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74678388
+  -Hartree energ DENC   =    -14371.74678403
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29389978
-  PAW double counting   =     72991.38005739   -77387.66997771
+  PAW double counting   =     72991.38005442   -77387.66997469
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43954807
+  eigenvalues    EBANDS =      4508.43954817
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2272,19 +2297,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  29)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1102: real time      0.1109
-    SETDIJ:  cpu time      0.0454: real time      0.0456
-     EDDAV:  cpu time     34.7669: real time     34.9688
+    POTLOK:  cpu time      0.0469: real time      0.0475
+    SETDIJ:  cpu time      0.0214: real time      0.0216
+     EDDAV:  cpu time     17.1004: real time     17.2047
  BZINTS: Fermi energy:    9.374396;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0034: real time      0.0035
-    CHARGE:  cpu time      0.6360: real time      0.6395
-    MIXING:  cpu time      0.0131: real time      0.0132
+       DOS:  cpu time      0.0027: real time      0.0028
+    CHARGE:  cpu time      0.4894: real time      0.4922
+    MIXING:  cpu time      0.0063: real time      0.0063
     --------------------------------------------
-      LOOP:  cpu time     35.5750: real time     35.7814
+      LOOP:  cpu time     17.6672: real time     17.7750
 
- eigenvalue-minimisations  :  7552
- total energy-change (2. order) : 0.1132925E-05  ( 0.3516975E-07)
+ eigenvalue-minimisations  :  7536
+ total energy-change (2. order) : 0.1132139E-05  ( 0.3514863E-07)
  number of electron     639.9999688 magnetization      39.6291825
  augmentation part      394.4626339 magnetization      37.9229909
 
@@ -2295,8 +2320,8 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.2034
-  4.6958  2.5654  2.5395  2.5395  1.8136  1.4844  1.4844  1.5594  1.1025  0.9510
+  average eigenvalue GAMMA=   1.2033
+  4.6931  2.5652  2.5395  2.5395  1.8136  1.4846  1.4846  1.5594  1.1025  0.9510
   0.8164  0.8164  0.7791  0.7120  0.6461  0.6461  0.5989  0.5989  0.5898  0.4581
   0.4581  0.4292  0.2988  0.2988
 
@@ -2304,12 +2329,12 @@ Automatic generation of k-mesh.
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74631894
+  -Hartree energ DENC   =    -14371.74631887
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29380725
-  PAW double counting   =     72991.37759416   -77387.66739438
+  -V(xc)+E(xc)   XCENC  =      1965.29380724
+  PAW double counting   =     72991.37759070   -77387.66739095
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43905670
+  eigenvalues    EBANDS =      4508.43905666
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2326,19 +2351,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  30)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1092: real time      0.1100
-    SETDIJ:  cpu time      0.0407: real time      0.0409
-     EDDAV:  cpu time     34.9409: real time     35.1494
+    POTLOK:  cpu time      0.0452: real time      0.0465
+    SETDIJ:  cpu time      0.0218: real time      0.0219
+     EDDAV:  cpu time     17.2478: real time     17.3540
  BZINTS: Fermi energy:    9.374398;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0037: real time      0.0037
-    CHARGE:  cpu time      0.6559: real time      0.6594
-    MIXING:  cpu time      0.0132: real time      0.0133
+       DOS:  cpu time      0.0024: real time      0.0024
+    CHARGE:  cpu time      0.4966: real time      0.4994
+    MIXING:  cpu time      0.0079: real time      0.0079
     --------------------------------------------
-      LOOP:  cpu time     35.7636: real time     35.9766
+      LOOP:  cpu time     17.8217: real time     17.9321
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) :-0.1157663E-05  ( 0.6089081E-08)
+ total energy-change (2. order) :-0.1155277E-05  ( 0.6078936E-08)
  number of electron     639.9999687 magnetization      39.6291689
  augmentation part      394.4613918 magnetization      37.9243154
 
@@ -2349,27 +2374,27 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.2054
-  4.4872  2.4669  2.4446  2.2917  2.2917  1.7749  1.7749  1.3234  1.0976  1.0976
-  0.9354  0.9354  0.4580  0.4580  0.7431  0.7431  0.6925  0.6744  0.6512  0.5832
-  0.6021  0.6021  0.2988  0.2988  0.4088
+  average eigenvalue GAMMA=   1.2053
+  4.4860  2.4677  2.4438  2.2902  2.2902  1.7755  1.7755  1.3240  1.0969  1.0969
+  0.9359  0.9359  0.7427  0.7427  0.6920  0.6755  0.6506  0.6021  0.6021  0.5831
+  0.4580  0.4580  0.4088  0.2988  0.2988
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74693909
+  -Hartree energ DENC   =    -14371.74693920
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29390324
-  PAW double counting   =     72991.37832417   -77387.66821708
+  PAW double counting   =     72991.37832083   -77387.66821370
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43967239
+  eigenvalues    EBANDS =      4508.43967246
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
-  free energy    TOTEN  =      -350.30389784 eV
+  free energy    TOTEN  =      -350.30389783 eV
 
-  energy without entropy =     -350.30389784  energy(sigma->0) =     -350.30389784
+  energy without entropy =     -350.30389783  energy(sigma->0) =     -350.30389783
 
 
 --------------------------------------------------------------------------------------------------------
@@ -2380,50 +2405,50 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  31)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1087: real time      0.1094
-    SETDIJ:  cpu time      0.0441: real time      0.0443
-     EDDAV:  cpu time     34.9534: real time     35.1606
+    POTLOK:  cpu time      0.0465: real time      0.0474
+    SETDIJ:  cpu time      0.0220: real time      0.0221
+     EDDAV:  cpu time     17.1837: real time     17.2884
  BZINTS: Fermi energy:    9.374396;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0032: real time      0.0032
-    CHARGE:  cpu time      0.6461: real time      0.6497
-    MIXING:  cpu time      0.0134: real time      0.0134
+       DOS:  cpu time      0.0026: real time      0.0026
+    CHARGE:  cpu time      0.4814: real time      0.4842
+    MIXING:  cpu time      0.0081: real time      0.0082
     --------------------------------------------
-      LOOP:  cpu time     35.7688: real time     35.9806
+      LOOP:  cpu time     17.7443: real time     17.8529
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) : 0.1129592E-05  ( 0.3156988E-07)
+ total energy-change (2. order) : 0.1129592E-05  ( 0.3155882E-07)
  number of electron     639.9999688 magnetization      39.6291787
  augmentation part      394.4626316 magnetization      37.9229841
 
  Broyden mixing:
   rms(total) = 0.26173E-03    rms(broyden)= 0.22443E-03
-  rms(prec ) = 0.24266E-03
+  rms(prec ) = 0.24265E-03
   weight for this iteration     100.00
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
   average eigenvalue GAMMA=   1.3019
-  6.9917  2.5879  2.5879  2.5466  1.9443  1.7613  1.7613  1.4403  1.1698  1.1698
-  1.0269  0.8954  0.8954  0.7017  0.7017  0.6688  0.6688  0.6122  0.6122  0.6155
-  0.5872  0.4581  0.4581  0.2987  0.2987  0.3902
+  6.9905  2.5876  2.5876  2.5467  1.9452  1.7609  1.7609  1.4396  1.1703  1.1703
+  1.0267  0.8953  0.8953  0.4582  0.4582  0.7018  0.7018  0.6687  0.6687  0.6122
+  0.6122  0.6154  0.5872  0.2987  0.2987  0.3902
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74644890
+  -Hartree energ DENC   =    -14371.74644886
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29381077
-  PAW double counting   =     72991.37722728   -77387.66699941
+  PAW double counting   =     72991.37722511   -77387.66699725
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43915501
+  eigenvalues    EBANDS =      4508.43915500
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
-  free energy    TOTEN  =      -350.30389671 eV
+  free energy    TOTEN  =      -350.30389670 eV
 
-  energy without entropy =     -350.30389671  energy(sigma->0) =     -350.30389671
+  energy without entropy =     -350.30389670  energy(sigma->0) =     -350.30389670
 
 
 --------------------------------------------------------------------------------------------------------
@@ -2434,19 +2459,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  32)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1093: real time      0.1100
-    SETDIJ:  cpu time      0.0436: real time      0.0438
-     EDDAV:  cpu time     34.7221: real time     34.9279
+    POTLOK:  cpu time      0.0464: real time      0.0470
+    SETDIJ:  cpu time      0.0208: real time      0.0210
+     EDDAV:  cpu time     17.2419: real time     17.3472
  BZINTS: Fermi energy:    9.374398;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0042: real time      0.0042
-    CHARGE:  cpu time      0.6600: real time      0.6638
-    MIXING:  cpu time      0.0142: real time      0.0143
+       DOS:  cpu time      0.0029: real time      0.0029
+    CHARGE:  cpu time      0.4919: real time      0.4946
+    MIXING:  cpu time      0.0075: real time      0.0076
     --------------------------------------------
-      LOOP:  cpu time     35.5534: real time     35.7641
+      LOOP:  cpu time     17.8115: real time     17.9202
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) :-0.1147448E-05  ( 0.7272990E-08)
+ total energy-change (2. order) :-0.1148364E-05  ( 0.7265430E-08)
  number of electron     639.9999687 magnetization      39.6291700
  augmentation part      394.4613907 magnetization      37.9243144
 
@@ -2457,21 +2482,21 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.2930
-  6.9819  2.6601  2.6601  2.5316  2.3171  1.6894  1.6894  1.3196  1.3196  1.2118
-  1.0140  0.9764  0.7884  0.7884  0.4582  0.4582  0.2987  0.2987  0.7630  0.6862
-  0.6625  0.6110  0.6110  0.6198  0.5909  0.5291  0.3755
+  average eigenvalue GAMMA=   1.2926
+  6.9787  2.6596  2.6596  2.5314  2.3162  1.6894  1.6894  1.3189  1.3189  1.2118
+  1.0127  0.9762  0.7878  0.7878  0.2987  0.2987  0.4582  0.4582  0.7630  0.6854
+  0.6638  0.6112  0.6112  0.6188  0.5910  0.5293  0.3755
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74700472
+  -Hartree energ DENC   =    -14371.74700478
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29390292
-  PAW double counting   =     72991.37782260   -77387.66770402
+  PAW double counting   =     72991.37781975   -77387.66770114
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43972684
+  eigenvalues    EBANDS =      4508.43972687
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2488,21 +2513,21 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  33)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1117: real time      0.1124
-    SETDIJ:  cpu time      0.0455: real time      0.0457
-     EDDAV:  cpu time     34.9519: real time     35.1532
+    POTLOK:  cpu time      0.0470: real time      0.0484
+    SETDIJ:  cpu time      0.0214: real time      0.0216
+     EDDAV:  cpu time     17.2363: real time     17.3419
  BZINTS: Fermi energy:    9.374396;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0036: real time      0.0050
-    CHARGE:  cpu time      0.6470: real time      0.6506
-    MIXING:  cpu time      0.0154: real time      0.0155
+       DOS:  cpu time      0.0028: real time      0.0028
+    CHARGE:  cpu time      0.4907: real time      0.4936
+    MIXING:  cpu time      0.0088: real time      0.0088
     --------------------------------------------
-      LOOP:  cpu time     35.7750: real time     35.9824
+      LOOP:  cpu time     17.8070: real time     17.9170
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) : 0.1130509E-05  ( 0.2959252E-07)
+ total energy-change (2. order) : 0.1130815E-05  ( 0.2958422E-07)
  number of electron     639.9999688 magnetization      39.6291763
- augmentation part      394.4626311 magnetization      37.9229795
+ augmentation part      394.4626311 magnetization      37.9229796
 
  Broyden mixing:
   rms(total) = 0.26065E-03    rms(broyden)= 0.22316E-03
@@ -2511,21 +2536,21 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.3025
-  5.9360  3.5332  2.7161  2.6497  2.4706  1.8170  1.4864  1.4864  1.5405  1.1754
-  0.9502  0.9502  1.0369  0.9502  0.2987  0.2987  0.4583  0.4583  0.7821  0.7821
-  0.6555  0.6555  0.6001  0.6001  0.6080  0.6080  0.5848  0.3803
+  average eigenvalue GAMMA=   1.3026
+  5.9255  3.5499  2.7045  2.6568  2.4720  1.8174  1.4883  1.4883  1.5399  1.1738
+  0.9497  0.9497  1.0383  0.9532  0.2987  0.2987  0.4583  0.4583  0.7807  0.7807
+  0.6557  0.6557  0.5999  0.5999  0.6074  0.6074  0.5849  0.3802
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74649657
+  -Hartree energ DENC   =    -14371.74649647
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29381092
-  PAW double counting   =     72991.37718671   -77387.66694191
+  -V(xc)+E(xc)   XCENC  =      1965.29381091
+  PAW double counting   =     72991.37718472   -77387.66693994
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43918558
+  eigenvalues    EBANDS =      4508.43918551
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2542,19 +2567,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  34)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1133: real time      0.1148
-    SETDIJ:  cpu time      0.0448: real time      0.0450
-     EDDAV:  cpu time     34.8043: real time     35.0034
+    POTLOK:  cpu time      0.0491: real time      0.0502
+    SETDIJ:  cpu time      0.0212: real time      0.0213
+     EDDAV:  cpu time     17.0658: real time     17.1666
  BZINTS: Fermi energy:    9.374398;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0036: real time      0.0044
-    CHARGE:  cpu time      0.6637: real time      0.6672
-    MIXING:  cpu time      0.0145: real time      0.0146
+       DOS:  cpu time      0.0038: real time      0.0038
+    CHARGE:  cpu time      0.4786: real time      0.4810
+    MIXING:  cpu time      0.0081: real time      0.0081
     --------------------------------------------
-      LOOP:  cpu time     35.6443: real time     35.8494
+      LOOP:  cpu time     17.6266: real time     17.7311
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) :-0.1140419E-05  ( 0.7485072E-08)
+ total energy-change (2. order) :-0.1141336E-05  ( 0.7478910E-08)
  number of electron     639.9999687 magnetization      39.6291705
  augmentation part      394.4613912 magnetization      37.9243137
 
@@ -2565,21 +2590,21 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.3130
-  6.2507  3.5919  2.6632  2.6632  2.4787  1.8391  1.6392  1.6392  1.5131  0.9833
-  0.9833  1.0811  1.0811  0.9156  0.2987  0.2987  0.4582  0.4582  0.3701  0.7760
-  0.6607  0.6607  0.7117  0.6628  0.6478  0.6067  0.6067  0.5869  0.9503
+  average eigenvalue GAMMA=   1.3071
+  6.1710  3.5865  2.6670  2.6670  2.4783  1.8345  1.6036  1.6036  1.5181  0.9727
+  0.9727  1.0867  1.0867  0.9252  0.2987  0.2987  0.4582  0.4582  0.3613  0.7699
+  0.7330  0.6339  0.6339  0.6542  0.6542  0.6064  0.6064  0.5867  0.9784
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74700668
+  -Hartree energ DENC   =    -14371.74700673
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29390072
-  PAW double counting   =     72991.37758111   -77387.66745617
+  PAW double counting   =     72991.37757863   -77387.66745367
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43972463
+  eigenvalues    EBANDS =      4508.43972465
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2596,19 +2621,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  35)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1120: real time      0.1128
-    SETDIJ:  cpu time      0.0453: real time      0.0456
-     EDDAV:  cpu time     34.8333: real time     35.0329
+    POTLOK:  cpu time      0.0456: real time      0.0462
+    SETDIJ:  cpu time      0.0212: real time      0.0213
+     EDDAV:  cpu time     17.0163: real time     17.1161
  BZINTS: Fermi energy:    9.374396;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0038: real time      0.0038
-    CHARGE:  cpu time      0.6646: real time      0.6684
-    MIXING:  cpu time      0.0160: real time      0.0161
+       DOS:  cpu time      0.0028: real time      0.0028
+    CHARGE:  cpu time      0.4795: real time      0.4821
+    MIXING:  cpu time      0.0084: real time      0.0085
     --------------------------------------------
-      LOOP:  cpu time     35.6751: real time     35.8796
+      LOOP:  cpu time     17.5739: real time     17.6770
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) : 0.1130917E-05  ( 0.2877379E-07)
+ total energy-change (2. order) : 0.1131571E-05  ( 0.2876786E-07)
  number of electron     639.9999688 magnetization      39.6291750
  augmentation part      394.4626317 magnetization      37.9229769
 
@@ -2619,21 +2644,21 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.3009
-  6.4176  2.6266  2.6266  2.5832  2.3357  2.0464  2.0464  1.8214  1.5064  1.1867
-  1.1867  1.2981  1.0801  0.2987  0.2987  0.4582  0.4582  0.9630  0.7946  0.7946
-  0.3755  0.7717  0.7717  0.6699  0.6699  0.6250  0.6060  0.6060  0.5880  0.5165
+  average eigenvalue GAMMA=   1.2989
+  6.3334  2.6563  2.6563  2.5798  2.3409  2.0018  2.0018  1.8036  1.5323  1.3343
+  1.1826  1.1826  1.0587  0.9674  0.2987  0.2987  0.4582  0.4582  0.7975  0.7975
+  0.7833  0.7833  0.3756  0.6693  0.6693  0.6269  0.6059  0.6059  0.5883  0.5194
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74649464
+  -Hartree energ DENC   =    -14371.74649458
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29380940
-  PAW double counting   =     72991.37713954   -77387.66688320
+  PAW double counting   =     72991.37713863   -77387.66688230
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43917363
+  eigenvalues    EBANDS =      4508.43917359
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2650,19 +2675,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  36)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1082: real time      0.1092
-    SETDIJ:  cpu time      0.0444: real time      0.0446
-     EDDAV:  cpu time     34.8406: real time     35.0450
+    POTLOK:  cpu time      0.0445: real time      0.0451
+    SETDIJ:  cpu time      0.0220: real time      0.0221
+     EDDAV:  cpu time     17.0488: real time     17.1493
  BZINTS: Fermi energy:    9.374398;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0036: real time      0.0036
-    CHARGE:  cpu time      0.6591: real time      0.6626
-    MIXING:  cpu time      0.0161: real time      0.0162
+       DOS:  cpu time      0.0026: real time      0.0026
+    CHARGE:  cpu time      0.4818: real time      0.4845
+    MIXING:  cpu time      0.0092: real time      0.0092
     --------------------------------------------
-      LOOP:  cpu time     35.6720: real time     35.8813
+      LOOP:  cpu time     17.6089: real time     17.7128
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) :-0.1134598E-05  ( 0.6979996E-08)
+ total energy-change (2. order) :-0.1134598E-05  ( 0.6973650E-08)
  number of electron     639.9999687 magnetization      39.6291710
  augmentation part      394.4613925 magnetization      37.9243136
 
@@ -2673,11 +2698,11 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.3504
-  6.3264  3.2405  3.2405  2.5773  2.4500  2.4500  2.2069  1.7274  1.6203  1.3928
-  1.2474  1.2474  1.0599  0.2996  0.2996  0.2577  0.4576  0.4576  0.9712  0.8266
-  0.8266  0.3760  0.7858  0.7858  0.6670  0.6670  0.6264  0.6061  0.6061  0.5899
-  0.9691
+  average eigenvalue GAMMA=   1.3413
+  6.1436  3.1174  3.1174  2.5763  2.4719  2.4719  2.2402  1.7073  1.7073  1.4225
+  1.2148  1.2148  1.0036  1.0036  0.8485  0.8485  0.2988  0.2988  0.4584  0.4584
+  0.8493  0.3288  0.7788  0.3821  0.6621  0.6621  0.6331  0.6057  0.6057  0.5941
+  0.8534
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
@@ -2686,9 +2711,9 @@ Automatic generation of k-mesh.
   -Hartree energ DENC   =    -14371.74696982
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29389767
-  PAW double counting   =     72991.37739256   -77387.66726548
+  PAW double counting   =     72991.37739090   -77387.66726380
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43968867
+  eigenvalues    EBANDS =      4508.43968865
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2705,19 +2730,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  37)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1120: real time      0.1127
-    SETDIJ:  cpu time      0.0427: real time      0.0431
-     EDDAV:  cpu time     34.5713: real time     34.7682
+    POTLOK:  cpu time      0.0455: real time      0.0462
+    SETDIJ:  cpu time      0.0206: real time      0.0207
+     EDDAV:  cpu time     17.0672: real time     17.1715
  BZINTS: Fermi energy:    9.374396;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0035: real time      0.0035
-    CHARGE:  cpu time      0.6522: real time      0.6558
-    MIXING:  cpu time      0.0171: real time      0.0172
+       DOS:  cpu time      0.0024: real time      0.0024
+    CHARGE:  cpu time      0.4798: real time      0.4821
+    MIXING:  cpu time      0.0085: real time      0.0085
     --------------------------------------------
-      LOOP:  cpu time     35.3987: real time     35.6005
+      LOOP:  cpu time     17.6240: real time     17.7314
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) : 0.1131484E-05  ( 0.2876632E-07)
+ total energy-change (2. order) : 0.1132779E-05  ( 0.2876257E-07)
  number of electron     639.9999688 magnetization      39.6291744
  augmentation part      394.4626331 magnetization      37.9229758
 
@@ -2728,28 +2753,28 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.3452
-  6.3860  3.3361  3.3361  0.9447  2.5753  2.4503  2.4503  2.1868  1.7214  1.6243
-  1.3916  1.2511  1.2511  1.0607  0.4573  0.4573  0.2999  0.2999  0.2676  0.9707
-  0.8246  0.8246  0.3694  0.7851  0.7851  0.6672  0.6672  0.6262  0.6061  0.6061
-  0.5897  0.9781
+  average eigenvalue GAMMA=   1.3281
+  6.0667  3.3606  3.3606  2.5818  2.4836  2.4836  2.2514  1.7058  1.7058  1.4191
+  1.2237  1.2237  1.0255  0.9857  0.8484  0.8484  0.4587  0.4587  0.2985  0.2985
+  0.3498  0.3498  0.8440  0.7787  0.3706  0.6625  0.6625  0.6323  0.6059  0.6059
+  0.5935  0.9536
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74646187
+  -Hartree energ DENC   =    -14371.74646178
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29380704
-  PAW double counting   =     72991.37705190   -77387.66678835
+  -V(xc)+E(xc)   XCENC  =      1965.29380703
+  PAW double counting   =     72991.37705096   -77387.66678743
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43913601
+  eigenvalues    EBANDS =      4508.43913595
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
-  free energy    TOTEN  =      -350.30389674 eV
+  free energy    TOTEN  =      -350.30389673 eV
 
-  energy without entropy =     -350.30389674  energy(sigma->0) =     -350.30389674
+  energy without entropy =     -350.30389673  energy(sigma->0) =     -350.30389673
 
 
 --------------------------------------------------------------------------------------------------------
@@ -2760,19 +2785,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  38)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1069: real time      0.1076
-    SETDIJ:  cpu time      0.0451: real time      0.0453
-     EDDAV:  cpu time     35.1408: real time     35.3459
+    POTLOK:  cpu time      0.0401: real time      0.0406
+    SETDIJ:  cpu time      0.0209: real time      0.0210
+     EDDAV:  cpu time     17.1016: real time     17.2032
  BZINTS: Fermi energy:    9.374398;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0043: real time      0.0051
-    CHARGE:  cpu time      0.6745: real time      0.6783
-    MIXING:  cpu time      0.0180: real time      0.0180
+       DOS:  cpu time      0.0027: real time      0.0027
+    CHARGE:  cpu time      0.4838: real time      0.4865
+    MIXING:  cpu time      0.0096: real time      0.0097
     --------------------------------------------
-      LOOP:  cpu time     35.9896: real time     36.2002
+      LOOP:  cpu time     17.6586: real time     17.7637
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) :-0.1130393E-05  ( 0.5971473E-08)
+ total energy-change (2. order) :-0.1131441E-05  ( 0.5967318E-08)
  number of electron     639.9999687 magnetization      39.6291714
  augmentation part      394.4613944 magnetization      37.9243142
 
@@ -2783,22 +2808,22 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.3602
-  6.6082  3.3655  3.3655  2.5427  2.5427  2.4155  0.6060  1.9592  1.9592  1.8625
-  1.4987  1.4987  1.2063  1.2063  0.2992  0.2992  0.4579  0.4579  1.0264  0.8347
-  0.8347  0.9633  0.8694  0.7759  0.3760  0.3984  0.6636  0.6636  0.6336  0.6057
-  0.6057  0.5931  0.8909
+  average eigenvalue GAMMA=   1.4916
+  7.3419  7.3419  3.0392  3.0392  2.5078  2.5078  2.0767  1.7526  1.7526  1.5045
+  1.2483  1.2483  1.0493  0.8739  0.8739  0.9534  0.2989  0.2989  0.4581  0.4581
+  0.8492  0.3626  0.7609  0.4091  0.6927  0.6927  0.6515  0.6515  0.6328  0.6058
+  0.6058  0.7909  0.8915
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74690923
+  -Hartree energ DENC   =    -14371.74690918
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29389422
-  PAW double counting   =     72991.37721649   -77387.66709066
+  PAW double counting   =     72991.37721497   -77387.66708913
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43963277
+  eigenvalues    EBANDS =      4508.43963272
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2815,45 +2840,45 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  39)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1069: real time      0.1076
-    SETDIJ:  cpu time      0.0459: real time      0.0461
-     EDDAV:  cpu time     34.7526: real time     34.9508
+    POTLOK:  cpu time      0.0461: real time      0.0467
+    SETDIJ:  cpu time      0.0215: real time      0.0216
+     EDDAV:  cpu time     17.1088: real time     17.2104
  BZINTS: Fermi energy:    9.374396;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0035: real time      0.0045
-    CHARGE:  cpu time      0.6402: real time      0.6436
-    MIXING:  cpu time      0.0194: real time      0.0196
+       DOS:  cpu time      0.0024: real time      0.0024
+    CHARGE:  cpu time      0.4824: real time      0.4852
+    MIXING:  cpu time      0.0090: real time      0.0091
     --------------------------------------------
-      LOOP:  cpu time     35.5686: real time     35.7721
+      LOOP:  cpu time     17.6704: real time     17.7755
 
  eigenvalue-minimisations  :  7552
- total energy-change (2. order) : 0.1133536E-05  ( 0.2931376E-07)
+ total energy-change (2. order) : 0.1132343E-05  ( 0.2931138E-07)
  number of electron     639.9999688 magnetization      39.6291742
  augmentation part      394.4626348 magnetization      37.9229756
 
  Broyden mixing:
   rms(total) = 0.26089E-03    rms(broyden)= 0.22342E-03
-  rms(prec ) = 0.24172E-03
+  rms(prec ) = 0.24173E-03
   weight for this iteration     100.00
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.6600
- 10.5765 10.5765  2.9283  2.9283  2.4780  2.4780  2.0661  2.0661  1.8634  1.5638
-  1.5638  1.2422  1.2422  1.0481  0.8967  0.8967  0.1646  0.2980  0.2980  0.4583
-  0.4583  0.9511  0.8303  0.3867  0.7761  0.4499  0.5909  0.5909  0.6722  0.6722
-  0.6305  0.6062  0.6062  0.5859
+  average eigenvalue GAMMA=   1.5509
+  7.7755  7.7755  3.9035  2.6489  2.5614  2.5614  2.2796  1.7155  1.7155  1.5729
+  1.5729  1.2735  1.1555  1.1555  1.0080  1.0080  0.2983  0.2983  0.4576  0.4576
+  0.8557  0.8557  0.8192  0.8192  0.3783  0.4330  0.6823  0.6599  0.6599  0.6361
+  0.6060  0.6060  0.5921  0.9329
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74640970
+  -Hartree energ DENC   =    -14371.74640957
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29380425
-  PAW double counting   =     72991.37692718   -77387.66666002
+  -V(xc)+E(xc)   XCENC  =      1965.29380424
+  PAW double counting   =     72991.37692614   -77387.66665901
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43908302
+  eigenvalues    EBANDS =      4508.43908293
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2870,19 +2895,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  40)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1159: real time      0.1275
-    SETDIJ:  cpu time      0.0425: real time      0.0426
-     EDDAV:  cpu time     34.7482: real time     34.9511
+    POTLOK:  cpu time      0.0441: real time      0.0451
+    SETDIJ:  cpu time      0.0207: real time      0.0208
+     EDDAV:  cpu time     17.0891: real time     17.1909
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0038: real time      0.0038
-    CHARGE:  cpu time      0.6479: real time      0.6515
-    MIXING:  cpu time      0.0192: real time      0.0193
+       DOS:  cpu time      0.0025: real time      0.0025
+    CHARGE:  cpu time      0.4841: real time      0.4871
+    MIXING:  cpu time      0.0108: real time      0.0109
     --------------------------------------------
-      LOOP:  cpu time     35.5774: real time     35.7957
+      LOOP:  cpu time     17.6513: real time     17.7573
 
  eigenvalue-minimisations  :  7528
- total energy-change (2. order) :-0.1127570E-05  ( 0.4630609E-08)
+ total energy-change (2. order) :-0.1126609E-05  ( 0.4626242E-08)
  number of electron     639.9999687 magnetization      39.6291718
  augmentation part      394.4613966 magnetization      37.9243151
 
@@ -2893,22 +2918,22 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.5810
-  9.6197  9.6197  2.9928  2.9928  2.5003  2.5003  1.8859  1.8859  1.8727  0.9007
-  0.9007  1.5099  1.2052  1.2052  0.2973  0.2973  0.4589  0.4589  1.0594  0.9599
-  0.9599  0.8203  0.8203  0.8713  0.3938  0.4929  0.8358  0.7621  0.4881  0.6672
-  0.6672  0.6328  0.6051  0.6051  0.5887
+  average eigenvalue GAMMA=   1.5583
+  7.4021  7.4021  4.3114  2.4533  2.6454  2.5217  2.5217  2.2966  1.4875  1.4875
+  1.6871  1.6871  1.3407  1.1479  1.1479  1.0119  1.0119  0.2980  0.2980  0.4580
+  0.4580  0.8062  0.8062  0.8173  0.8173  0.3785  0.4337  0.6934  0.6657  0.6657
+  0.6310  0.6059  0.6059  0.5916  0.9479
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74683459
+  -Hartree energ DENC   =    -14371.74683453
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29389062
-  PAW double counting   =     72991.37703503   -77387.66691287
+  PAW double counting   =     72991.37703404   -77387.66691189
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43956542
+  eigenvalues    EBANDS =      4508.43956537
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2925,19 +2950,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  41)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1110: real time      0.1116
-    SETDIJ:  cpu time      0.0435: real time      0.0437
-     EDDAV:  cpu time     36.1022: real time     36.3179
+    POTLOK:  cpu time      0.0443: real time      0.0449
+    SETDIJ:  cpu time      0.0208: real time      0.0209
+     EDDAV:  cpu time     17.0804: real time     17.1803
  BZINTS: Fermi energy:    9.374396;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0043: real time      0.0043
-    CHARGE:  cpu time      0.6504: real time      0.6538
-    MIXING:  cpu time      0.0210: real time      0.0211
+       DOS:  cpu time      0.0027: real time      0.0027
+    CHARGE:  cpu time      0.4815: real time      0.4844
+    MIXING:  cpu time      0.0118: real time      0.0119
     --------------------------------------------
-      LOOP:  cpu time     36.9323: real time     37.1524
+      LOOP:  cpu time     17.6416: real time     17.7450
 
  eigenvalue-minimisations  :  7528
- total energy-change (2. order) : 0.1133449E-05  ( 0.3023133E-07)
+ total energy-change (2. order) : 0.1131455E-05  ( 0.3022870E-07)
  number of electron     639.9999688 magnetization      39.6291743
  augmentation part      394.4626368 magnetization      37.9229761
 
@@ -2948,22 +2973,22 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.5136
-  7.6925  7.6925  4.1766  2.6880  2.5055  2.5055  1.8728  1.7116  1.7116  1.0313
-  1.0313  1.6236  1.3113  1.3113  1.1708  1.1708  1.0443  0.2990  0.2990  0.4582
-  0.4582  0.9646  0.7864  0.7864  0.8541  0.3720  0.7668  0.4422  0.6697  0.6697
-  0.6330  0.6055  0.6055  0.5863  0.9873  0.9932
+  average eigenvalue GAMMA=   1.6058
+  8.2330  8.2330  3.7791  3.7791  1.2500  2.6150  2.4317  2.4317  2.2226  1.7018
+  1.7018  1.2726  1.2726  1.1695  1.1695  1.3367  0.2993  0.2993  0.4576  0.4576
+  1.0014  1.0014  0.8414  0.8414  0.3702  0.8121  0.8121  0.6598  0.6683  0.6383
+  0.6383  0.6275  0.6028  0.6028  0.6058  0.9708
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74634569
+  -Hartree energ DENC   =    -14371.74634560
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29380127
-  PAW double counting   =     72991.37677519   -77387.66650722
+  PAW double counting   =     72991.37677408   -77387.66650612
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43902118
+  eigenvalues    EBANDS =      4508.43902112
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -2980,19 +3005,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  42)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1106: real time      0.1120
-    SETDIJ:  cpu time      0.0426: real time      0.0428
-     EDDAV:  cpu time     36.2828: real time     36.5022
+    POTLOK:  cpu time      0.0460: real time      0.0472
+    SETDIJ:  cpu time      0.0212: real time      0.0213
+     EDDAV:  cpu time     17.0059: real time     17.1059
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0036: real time      0.0036
-    CHARGE:  cpu time      0.6914: real time      0.6954
-    MIXING:  cpu time      0.0214: real time      0.0215
+       DOS:  cpu time      0.0029: real time      0.0029
+    CHARGE:  cpu time      0.4791: real time      0.4817
+    MIXING:  cpu time      0.0104: real time      0.0104
     --------------------------------------------
-      LOOP:  cpu time     37.1524: real time     37.3775
+      LOOP:  cpu time     17.5654: real time     17.6694
 
  eigenvalue-minimisations  :  7504
- total energy-change (2. order) :-0.1126580E-05  ( 0.3082986E-08)
+ total energy-change (2. order) :-0.1124645E-05  ( 0.3079138E-08)
  number of electron     639.9999687 magnetization      39.6291723
  augmentation part      394.4613989 magnetization      37.9243165
 
@@ -3003,22 +3028,22 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.5146
-  8.3985  8.3985  3.8792  2.7128  2.5017  2.5017  1.3926  1.3926  1.8741  1.7669
-  1.7669  1.4885  1.4055  1.1897  1.1897  0.9843  0.9843  1.0170  1.0170  0.1950
-  0.2989  0.2989  0.4585  0.4585  0.7741  0.7741  0.8400  0.3695  0.7767  0.4385
-  0.6537  0.6537  0.6466  0.6128  0.6014  0.6014  0.7264
+  average eigenvalue GAMMA=   1.5611
+  5.0325  6.1803  6.1803  5.0625  1.6510  1.6510  2.6419  2.4282  2.4282  2.1286
+  1.6724  1.6724  1.3645  1.3645  1.2437  1.2437  1.0704  0.2967  0.2967  0.4588
+  0.4588  0.8556  0.8556  0.9583  0.8770  0.7859  0.7859  0.3837  0.4230  0.6769
+  0.6468  0.6468  0.6056  0.6056  0.6084  0.5908  0.9274
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74675224
+  -Hartree energ DENC   =    -14371.74675221
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29388700
-  PAW double counting   =     72991.37684830   -77387.66673151
+  PAW double counting   =     72991.37684608   -77387.66672927
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43949207
+  eigenvalues    EBANDS =      4508.43949202
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -3035,19 +3060,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  43)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1286: real time      0.1296
-    SETDIJ:  cpu time      0.0505: real time      0.0508
-     EDDAV:  cpu time     36.6936: real time     36.9182
+    POTLOK:  cpu time      0.0434: real time      0.0476
+    SETDIJ:  cpu time      0.0211: real time      0.0212
+     EDDAV:  cpu time     16.9806: real time     17.0793
  BZINTS: Fermi energy:    9.374396;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0039: real time      0.0040
-    CHARGE:  cpu time      0.6970: real time      0.7012
-    MIXING:  cpu time      0.0257: real time      0.0259
+       DOS:  cpu time      0.0025: real time      0.0025
+    CHARGE:  cpu time      0.4680: real time      0.4701
+    MIXING:  cpu time      0.0129: real time      0.0130
     --------------------------------------------
-      LOOP:  cpu time     37.5994: real time     37.8297
+      LOOP:  cpu time     17.5286: real time     17.6337
 
- eigenvalue-minimisations  :  7504
- total energy-change (2. order) : 0.1134336E-05  ( 0.3138018E-07)
+ eigenvalue-minimisations  :  7496
+ total energy-change (2. order) : 0.1133812E-05  ( 0.3137885E-07)
  number of electron     639.9999688 magnetization      39.6291745
  augmentation part      394.4626390 magnetization      37.9229771
 
@@ -3058,22 +3083,22 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.6333
-  8.4882  8.4882  5.1997  3.2033  3.1086  2.4879  2.4879  1.9755  1.9755  1.9237
-  1.5003  1.2652  1.2652  1.2552  1.2552  1.2050  1.0265  0.9987  0.7884  0.7884
-  0.8521  0.8521  0.2993  0.2993  0.4584  0.4584  0.7917  0.7917  0.3663  0.7821
-  0.6713  0.6713  0.6717  0.6222  0.6061  0.6061  0.5885  0.9899
+  average eigenvalue GAMMA=  10.7085
+351.8115  6.6198  6.6198  4.6766  2.6664  2.4375  2.4375  2.1174  1.7957  1.7957
+  1.7395  1.7395  1.4355  1.2246  1.2246  1.0813  1.0813  1.0078  1.0078  0.2986
+  0.2986  0.4597  0.4597  0.8337  0.8337  0.3304  0.7958  0.7958  0.7031  0.9105
+  0.9959  0.6560  0.6560  0.6142  0.6142  0.6033  0.6033  0.9408
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74627508
+  -Hartree energ DENC   =    -14371.74627501
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29379825
-  PAW double counting   =     72991.37660481   -77387.66633811
+  PAW double counting   =     72991.37660371   -77387.66633702
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43895487
+  eigenvalues    EBANDS =      4508.43895481
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -3090,19 +3115,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  44)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1101: real time      0.1132
-    SETDIJ:  cpu time      0.0447: real time      0.0449
-     EDDAV:  cpu time     34.8070: real time     35.0049
+    POTLOK:  cpu time      0.0456: real time      0.0472
+    SETDIJ:  cpu time      0.0208: real time      0.0209
+     EDDAV:  cpu time     16.6857: real time     16.7835
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0035: real time      0.0035
-    CHARGE:  cpu time      0.6495: real time      0.6530
-    MIXING:  cpu time      0.0212: real time      0.0213
+       DOS:  cpu time      0.0023: real time      0.0023
+    CHARGE:  cpu time      0.4701: real time      0.4726
+    MIXING:  cpu time      0.0132: real time      0.0133
     --------------------------------------------
-      LOOP:  cpu time     35.6361: real time     35.8409
+      LOOP:  cpu time     17.2376: real time     17.3398
 
  eigenvalue-minimisations  :  7504
- total energy-change (2. order) :-0.1124936E-05  ( 0.1421923E-08)
+ total energy-change (2. order) :-0.1124848E-05  ( 0.1418781E-08)
  number of electron     639.9999687 magnetization      39.6291729
  augmentation part      394.4614013 magnetization      37.9243180
 
@@ -3113,22 +3138,22 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   2.2712
- 33.8239  7.2297  4.1680  3.7610  3.7610  2.5264  2.4998  2.4998  1.9312  1.7516
-  1.7516  1.5153  1.5153  1.4561  1.2259  1.2259  0.2999  0.2999  0.4590  0.4590
-  0.8669  0.8669  1.0142  1.0142  0.6887  0.6887  0.8404  0.8404  0.7768  0.7231
-  0.6988  0.6647  0.6647  0.6483  0.6190  0.6072  0.6072  0.5882  0.9969
+  average eigenvalue GAMMA=   1.4916
+  5.8529  5.8529  4.8775  2.1285  2.1285  2.6570  2.4427  2.4427  0.5568  2.0847
+  2.0847  1.9752  1.7654  1.7654  1.4337  1.2052  1.2052  1.0118  1.0118  0.2982
+  0.2982  0.4577  0.4577  0.8260  0.8260  0.8221  0.7719  0.6916  0.6916  0.8881
+  0.9025  0.6619  0.6619  0.6294  0.6068  0.6068  0.5978  0.9957  0.9998
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74666643
+  -Hartree energ DENC   =    -14371.74666638
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29388345
-  PAW double counting   =     72991.37665419   -77387.66654386
+  -V(xc)+E(xc)   XCENC  =      1965.29388344
+  PAW double counting   =     72991.37665308   -77387.66654275
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43941628
+  eigenvalues    EBANDS =      4508.43941622
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -3145,19 +3170,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  45)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1067: real time      0.1081
-    SETDIJ:  cpu time      0.0450: real time      0.0453
-     EDDAV:  cpu time     34.3229: real time     34.5202
+    POTLOK:  cpu time      0.0458: real time      0.0463
+    SETDIJ:  cpu time      0.0204: real time      0.0206
+     EDDAV:  cpu time     16.6779: real time     16.7756
  BZINTS: Fermi energy:    9.374396;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0042: real time      0.0043
-    CHARGE:  cpu time      0.6781: real time      0.6824
-    MIXING:  cpu time      0.0225: real time      0.0227
+       DOS:  cpu time      0.0022: real time      0.0022
+    CHARGE:  cpu time      0.4701: real time      0.4725
+    MIXING:  cpu time      0.0116: real time      0.0116
     --------------------------------------------
-      LOOP:  cpu time     35.1795: real time     35.3830
+      LOOP:  cpu time     17.2280: real time     17.3289
 
- eigenvalue-minimisations  :  7504
- total energy-change (2. order) : 0.1133289E-05  ( 0.3266655E-07)
+ eigenvalue-minimisations  :  7496
+ total energy-change (2. order) : 0.1134133E-05  ( 0.3266465E-07)
  number of electron     639.9999688 magnetization      39.6291749
  augmentation part      394.4626411 magnetization      37.9229783
 
@@ -3168,22 +3193,22 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.6271
-  9.1451  9.1451  4.3321  4.3321  2.6201  2.4667  2.4667  1.9544  1.8063  1.8063
-  1.4676  1.4676  1.1267  1.1267  1.4554  1.1422  1.1422  0.3016  0.3016  0.4594
-  0.4594  1.0641  1.0145  1.0145  0.5452  0.7493  0.8194  0.8194  0.3545  0.7923
-  0.7923  0.9765  0.9936  0.6749  0.6549  0.6549  0.6184  0.6055  0.6055  0.8078
+  average eigenvalue GAMMA=   1.7189
+  9.9572  9.9572  6.5690  3.1018  3.1018  2.4575  2.4575  2.0616  1.8007  1.8007
+  1.2751  1.2751  1.7945  1.7945  1.4515  1.1616  1.1616  1.0116  1.0116  0.2936
+  0.2936  0.4577  0.4577  0.8110  0.8110  0.2878  0.9073  0.5778  0.6178  0.7932
+  0.7932  0.7304  0.9949  0.6585  0.6585  0.6108  0.6108  0.6065  0.6065  0.9752
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74620149
+  -Hartree energ DENC   =    -14371.74620137
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29379527
-  PAW double counting   =     72991.37642290   -77387.66615896
+  -V(xc)+E(xc)   XCENC  =      1965.29379526
+  PAW double counting   =     72991.37642238   -77387.66615847
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43888704
+  eigenvalues    EBANDS =      4508.43888696
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -3200,52 +3225,52 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  46)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1121: real time      0.1138
-    SETDIJ:  cpu time      0.0423: real time      0.0425
-     EDDAV:  cpu time     34.5321: real time     34.7339
+    POTLOK:  cpu time      0.0447: real time      0.0455
+    SETDIJ:  cpu time      0.0211: real time      0.0212
+     EDDAV:  cpu time     16.6682: real time     16.7579
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0036: real time      0.0036
-    CHARGE:  cpu time      0.6851: real time      0.6891
-    MIXING:  cpu time      0.0245: real time      0.0247
+       DOS:  cpu time      0.0024: real time      0.0025
+    CHARGE:  cpu time      0.4670: real time      0.4690
+    MIXING:  cpu time      0.0128: real time      0.0129
     --------------------------------------------
-      LOOP:  cpu time     35.3997: real time     35.6075
+      LOOP:  cpu time     17.2163: real time     17.3089
 
  eigenvalue-minimisations  :  7504
- total energy-change (2. order) :-0.1123786E-05  (-0.2834534E-09)
+ total energy-change (2. order) :-0.1125416E-05  (-0.2857874E-09)
  number of electron     639.9999687 magnetization      39.6291734
  augmentation part      394.4614037 magnetization      37.9243197
 
  Broyden mixing:
-  rms(total) = 0.30228E-03    rms(broyden)= 0.27053E-03
+  rms(total) = 0.30227E-03    rms(broyden)= 0.27053E-03
   rms(prec ) = 0.29276E-03
   weight for this iteration     100.00
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.5958
-  8.2912  8.2912  4.7487  2.1881  3.0272  3.0272  2.6019  2.6019  2.3302  1.8483
-  1.6608  1.6608  1.4077  1.4077  1.4607  1.1869  1.1869  0.2183  0.2183  0.3123
-  0.3123  0.4529  0.4529  1.0706  1.0706  0.9974  0.8608  0.8608  0.8725  0.9776
-  0.5365  0.7855  0.7855  0.9878  0.6663  0.6663  0.6217  0.6079  0.6079  0.5923
-  0.9664
+  average eigenvalue GAMMA=   1.6836
+  9.8649  9.8649  5.1720  2.0953  2.0953  2.7421  2.7421  2.4829  2.4829  1.8910
+  1.8910  1.7284  1.7284  0.9126  0.9126  1.2176  1.2176  1.2286  0.2125  0.3168
+  0.3168  0.4525  0.4525  0.9299  0.9299  0.9726  0.9726  1.0187  0.8043  0.8043
+  0.9523  0.7613  0.9886  0.8503  0.6595  0.8460  0.6132  0.6132  0.6003  0.6898
+  0.9980
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74658004
+  -Hartree energ DENC   =    -14371.74658006
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29388001
-  PAW double counting   =     72991.37645769   -77387.66635450
+  -V(xc)+E(xc)   XCENC  =      1965.29388002
+  PAW double counting   =     72991.37645613   -77387.66635292
   entropy T*S    EENTRO =         0.00000000
   eigenvalues    EBANDS =      4508.43934047
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
-  free energy    TOTEN  =      -350.30389783 eV
+  free energy    TOTEN  =      -350.30389784 eV
 
-  energy without entropy =     -350.30389783  energy(sigma->0) =     -350.30389783
+  energy without entropy =     -350.30389784  energy(sigma->0) =     -350.30389784
 
 
 --------------------------------------------------------------------------------------------------------
@@ -3256,46 +3281,46 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  47)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1123: real time      0.1290
-    SETDIJ:  cpu time      0.0461: real time      0.0464
-     EDDAV:  cpu time     34.5341: real time     34.7331
+    POTLOK:  cpu time      0.0443: real time      0.0448
+    SETDIJ:  cpu time      0.0209: real time      0.0210
+     EDDAV:  cpu time     16.6497: real time     16.7369
  BZINTS: Fermi energy:    9.374395;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0036: real time      0.0036
-    CHARGE:  cpu time      0.6431: real time      0.6463
-    MIXING:  cpu time      0.0241: real time      0.0244
+       DOS:  cpu time      0.0025: real time      0.0025
+    CHARGE:  cpu time      0.4699: real time      0.4720
+    MIXING:  cpu time      0.0126: real time      0.0127
     --------------------------------------------
-      LOOP:  cpu time     35.3632: real time     35.5828
+      LOOP:  cpu time     17.1998: real time     17.2899
 
- eigenvalue-minimisations  :  7504
- total energy-change (2. order) : 0.1132605E-05  ( 0.3401801E-07)
+ eigenvalue-minimisations  :  7496
+ total energy-change (2. order) : 0.1133245E-05  ( 0.3401698E-07)
  number of electron     639.9999688 magnetization      39.6291753
  augmentation part      394.4626433 magnetization      37.9229797
 
  Broyden mixing:
   rms(total) = 0.26418E-03    rms(broyden)= 0.22722E-03
-  rms(prec ) = 0.24589E-03
+  rms(prec ) = 0.24590E-03
   weight for this iteration     100.00
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.5927
-  8.6842  8.6842  4.0077  1.8626  3.0163  2.8425  2.4867  2.4867  2.1581  1.8721
-  1.7841  1.7841  1.4114  1.4114  1.4702  0.6021  0.6021  1.1560  1.1560  1.2318
-  0.3026  0.3026  0.4558  0.4558  1.0316  0.9156  0.9156  0.8156  0.8156  0.9517
-  0.9177  0.8558  0.7641  0.9536  0.6622  0.6622  0.6245  0.5936  0.6065  0.6065
-  0.9987  0.9732
+  average eigenvalue GAMMA=   1.6082
+  8.5618  8.5618  4.7536  2.3154  2.3154  2.8427  2.8427  2.4915  2.4512  1.9175
+  1.9175  1.7345  1.7345  0.7921  0.7921  1.3348  1.2333  1.2333  1.0510  1.0510
+  0.2984  0.2984  0.4522  0.4522  0.8831  0.8831  0.9566  0.8441  0.8441  0.4048
+  0.9775  0.9645  0.9450  0.9352  0.7388  0.6633  0.6633  0.6106  0.6106  0.6057
+  0.6011  0.9868
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74612732
+  -Hartree energ DENC   =    -14371.74612724
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29379237
-  PAW double counting   =     72991.37623522   -77387.66597509
+  PAW double counting   =     72991.37623454   -77387.66597442
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43881958
+  eigenvalues    EBANDS =      4508.43881952
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -3312,19 +3337,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  48)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1179: real time      0.1364
-    SETDIJ:  cpu time      0.0498: real time      0.0501
-     EDDAV:  cpu time     34.6514: real time     34.8494
+    POTLOK:  cpu time      0.0448: real time      0.0452
+    SETDIJ:  cpu time      0.0205: real time      0.0206
+     EDDAV:  cpu time     16.7636: real time     16.8543
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0037: real time      0.0037
-    CHARGE:  cpu time      0.6727: real time      0.6767
-    MIXING:  cpu time      0.0250: real time      0.0252
+       DOS:  cpu time      0.0026: real time      0.0026
+    CHARGE:  cpu time      0.4705: real time      0.4726
+    MIXING:  cpu time      0.0131: real time      0.0132
     --------------------------------------------
-      LOOP:  cpu time     35.5206: real time     35.7414
+      LOOP:  cpu time     17.3151: real time     17.4086
 
  eigenvalue-minimisations  :  7504
- total energy-change (2. order) :-0.1123160E-05  (-0.1985479E-08)
+ total energy-change (2. order) :-0.1122185E-05  (-0.1986846E-08)
  number of electron     639.9999687 magnetization      39.6291740
  augmentation part      394.4614060 magnetization      37.9243215
 
@@ -3335,23 +3360,23 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.6809
- 10.2569 10.2569  3.8430  3.8430  2.5199  2.6392  2.5198  2.5198  2.1934  1.8432
-  1.7436  1.7436  0.2500  1.4505  1.4505  1.4705  1.1760  1.1760  0.9348  0.9348
-  1.1038  1.0196  1.0196  0.2986  0.2986  0.4568  0.4568  0.8728  0.8728  0.8052
-  0.9416  0.9390  0.7541  0.9731  0.9916  0.6575  0.6575  0.6230  0.6055  0.6055
-  0.5910  0.9797  0.9908
+  average eigenvalue GAMMA=   1.8919
+ 13.7542  7.7270  7.7270  4.1161  4.1161  3.9124  2.7611  2.4715  2.4715  0.5748
+  0.5748  1.8697  1.8697  1.8463  1.5292  1.4226  1.4226  1.2514  1.2514  1.2320
+  1.2320  1.0076  1.0076  0.8522  0.8522  0.3073  0.3073  0.4549  0.4549  0.8042
+  0.8042  0.8918  0.9762  0.7509  0.9976  0.9991  0.6617  0.6617  0.6232  0.6073
+  0.6073  0.5895  0.9998
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74649509
+  -Hartree energ DENC   =    -14371.74649507
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29387674
-  PAW double counting   =     72991.37626057   -77387.66616487
+  PAW double counting   =     72991.37625953   -77387.66616382
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43926629
+  eigenvalues    EBANDS =      4508.43926627
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -3368,19 +3393,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  49)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1066: real time      0.1245
-    SETDIJ:  cpu time      0.0451: real time      0.0454
-     EDDAV:  cpu time     34.4741: real time     34.6693
+    POTLOK:  cpu time      0.0446: real time      0.0451
+    SETDIJ:  cpu time      0.0209: real time      0.0210
+     EDDAV:  cpu time     16.6925: real time     16.7803
  BZINTS: Fermi energy:    9.374395;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0037: real time      0.0037
-    CHARGE:  cpu time      0.6512: real time      0.6547
-    MIXING:  cpu time      0.0274: real time      0.0275
+       DOS:  cpu time      0.0024: real time      0.0024
+    CHARGE:  cpu time      0.4679: real time      0.4702
+    MIXING:  cpu time      0.0155: real time      0.0156
     --------------------------------------------
-      LOOP:  cpu time     35.3081: real time     35.5251
+      LOOP:  cpu time     17.2438: real time     17.3346
 
- eigenvalue-minimisations  :  7504
- total energy-change (2. order) : 0.1133405E-05  ( 0.3538768E-07)
+ eigenvalue-minimisations  :  7488
+ total energy-change (2. order) : 0.1131804E-05  ( 0.3538771E-07)
  number of electron     639.9999688 magnetization      39.6291758
  augmentation part      394.4626454 magnetization      37.9229812
 
@@ -3391,23 +3416,23 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.8002
-  9.9094  9.9094  5.5769  5.5769  4.5889  2.4253  2.4253  2.5369  2.5369  2.4712
-  1.8818  1.7201  1.7201  1.3865  1.3865  1.5585  1.4703  1.1518  1.1518  0.2141
-  0.3028  0.3028  0.4576  0.4576  0.3309  1.0100  1.0100  0.8154  0.8154  0.9643
-  0.9669  0.9266  0.9976  0.9408  0.9107  0.9955  0.6834  0.6631  0.6467  0.6195
-  0.6042  0.6042  0.5845  0.9986
+  average eigenvalue GAMMA=   1.7133
+  8.7097  6.7577  6.7577  3.0329  3.0329  3.6530  3.5487  2.7411  2.4626  2.4626
+  1.9356  1.8647  1.8647  1.7377  1.7377  1.5307  0.3254  0.3254  1.1354  1.1354
+  1.0365  1.0365  1.0478  1.0478  0.9034  0.9034  0.2979  0.2979  0.4596  0.5016
+  0.8579  0.8579  0.9453  0.9600  0.7574  0.9884  0.9819  0.9991  0.6652  0.6652
+  0.6234  0.5872  0.6065  0.6065
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74605429
+  -Hartree energ DENC   =    -14371.74605421
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29378960
-  PAW double counting   =     72991.37604641   -77387.66579076
+  PAW double counting   =     72991.37604573   -77387.66579009
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43875382
+  eigenvalues    EBANDS =      4508.43875375
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -3424,45 +3449,45 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  50)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1085: real time      0.1093
-    SETDIJ:  cpu time      0.0439: real time      0.0441
-     EDDAV:  cpu time     34.4869: real time     34.6824
+    POTLOK:  cpu time      0.0438: real time      0.0443
+    SETDIJ:  cpu time      0.0210: real time      0.0211
+     EDDAV:  cpu time     16.6987: real time     16.7903
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0034: real time      0.0154
-    CHARGE:  cpu time      0.6429: real time      0.6464
-    MIXING:  cpu time      0.0288: real time      0.0290
+       DOS:  cpu time      0.0026: real time      0.0026
+    CHARGE:  cpu time      0.4726: real time      0.4749
+    MIXING:  cpu time      0.0140: real time      0.0141
     --------------------------------------------
-      LOOP:  cpu time     35.3144: real time     35.5264
+      LOOP:  cpu time     17.2527: real time     17.3473
 
  eigenvalue-minimisations  :  7504
- total energy-change (2. order) :-0.1124121E-05  (-0.3650482E-08)
+ total energy-change (2. order) :-0.1122899E-05  (-0.3652331E-08)
  number of electron     639.9999687 magnetization      39.6291766
  augmentation part      394.4614083 magnetization      37.9243252
 
  Broyden mixing:
-  rms(total) = 0.30000E-03    rms(broyden)= 0.26798E-03
+  rms(total) = 0.30000E-03    rms(broyden)= 0.26797E-03
   rms(prec ) = 0.28999E-03
   weight for this iteration     100.00
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.8254
-  9.3607  9.3607  5.8148  5.8148  1.6993  1.6993  1.0982  2.4661  2.4661  2.5726
-  2.5726  2.2465  2.1087  2.1087  1.6234  1.4674  1.4674  1.0905  1.0905  1.3742
-  0.0031  1.0867  1.0867  0.2586  0.2974  0.9752  0.8870  0.9149  0.9295  0.9388
-  0.4726  0.7478  0.5323  0.6709  0.6709  0.6030  0.6030  0.6007  0.6162  0.6162
+  average eigenvalue GAMMA=   1.9341
+ 12.8469 12.8469  3.0911  4.2141  2.0947  2.0947  2.6776  2.6776  2.7698  2.5769
+  2.5769  2.2366  0.7485  0.7485  2.0545  1.7770  1.7770  1.3001  1.3001  0.0036
+  1.2804  1.2804  0.2058  0.2058  1.0561  1.0332  0.9179  0.9179  0.9907  0.8396
+  0.6929  0.4347  0.7231  0.5827  0.6694  0.6392  0.6392  0.6003  0.6136  0.6291
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74641282
+  -Hartree energ DENC   =    -14371.74641278
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29387363
-  PAW double counting   =     72991.37606609   -77387.66597800
+  PAW double counting   =     72991.37606522   -77387.66597713
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43919474
+  eigenvalues    EBANDS =      4508.43919472
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -3479,19 +3504,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  51)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1103: real time      0.1110
-    SETDIJ:  cpu time      0.0445: real time      0.0447
-     EDDAV:  cpu time     34.6174: real time     34.8170
+    POTLOK:  cpu time      0.0459: real time      0.0465
+    SETDIJ:  cpu time      0.0212: real time      0.0213
+     EDDAV:  cpu time     16.7053: real time     16.7967
  BZINTS: Fermi energy:    9.374395;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234724
-       DOS:  cpu time      0.0037: real time      0.0037
-    CHARGE:  cpu time      0.6438: real time      0.6472
-    MIXING:  cpu time      0.0231: real time      0.0232
+       DOS:  cpu time      0.0021: real time      0.0021
+    CHARGE:  cpu time      0.4692: real time      0.4717
+    MIXING:  cpu time      0.0140: real time      0.0140
     --------------------------------------------
-      LOOP:  cpu time     35.4427: real time     35.6469
+      LOOP:  cpu time     17.2577: real time     17.3524
 
  eigenvalue-minimisations  :  7504
- total energy-change (2. order) : 0.1135020E-05  ( 0.3605273E-07)
+ total energy-change (2. order) : 0.1134409E-05  ( 0.3605205E-07)
  number of electron     639.9999688 magnetization      39.6291749
  augmentation part      394.4626468 magnetization      37.9229811
 
@@ -3502,23 +3527,23 @@ Automatic generation of k-mesh.
   WARNING: grid for Broyden might be to small
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.6796
-  6.4055  6.4055  6.2018  6.2018  2.3230  1.1466  1.1466  2.3728  2.3728  2.1168
-  2.1168  2.6372  2.5182  2.2141  1.5658  1.4679  1.4679  0.9973  0.9973  1.2630
-  1.2630  0.0042  0.4182  0.5621  0.2540  1.1347  1.0088  0.9798  0.9714  0.8294
-  0.9223  0.8084  0.8472  0.5404  0.6716  0.6716  0.5975  0.5975  0.6145  0.6145
-  0.6152
+  average eigenvalue GAMMA=   2.0769
+ 19.1795 12.2070  4.4380  2.6360  2.6360  1.7347  2.9976  2.4127  2.4127  2.5343
+  2.5343  2.5015  1.9058  1.9058  2.1382  2.1382  0.4989  0.4989  0.1499  1.2025
+  1.2025  1.6051  0.0105  1.0637  1.0637  0.1918  0.9646  0.9827  0.9605  0.7657
+  0.7701  0.9105  0.8547  0.7111  0.7503  0.6745  0.5752  0.6217  0.5995  0.5995
+  0.6116
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74602685
+  -Hartree energ DENC   =    -14371.74602679
   -exchange      EXHF   =         0.00000000
-  -V(xc)+E(xc)   XCENC  =      1965.29378933
-  PAW double counting   =     72991.37541412   -77387.66513663
+  -V(xc)+E(xc)   XCENC  =      1965.29378932
+  PAW double counting   =     72991.37541290   -77387.66513540
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43870482
+  eigenvalues    EBANDS =      4508.43870476
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -3535,19 +3560,19 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  52)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1064: real time      0.1172
-    SETDIJ:  cpu time      0.0442: real time      0.0444
-     EDDAV:  cpu time     34.4231: real time     34.6195
+    POTLOK:  cpu time      0.0424: real time      0.0429
+    SETDIJ:  cpu time      0.0213: real time      0.0214
+     EDDAV:  cpu time     16.6987: real time     16.7859
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0035: real time      0.0035
-    CHARGE:  cpu time      0.6449: real time      0.6481
-    MIXING:  cpu time      0.0251: real time      0.0253
+       DOS:  cpu time      0.0027: real time      0.0027
+    CHARGE:  cpu time      0.4703: real time      0.4724
+    MIXING:  cpu time      0.0131: real time      0.0132
     --------------------------------------------
-      LOOP:  cpu time     35.2472: real time     35.4579
+      LOOP:  cpu time     17.2484: real time     17.3385
 
  eigenvalue-minimisations  :  7504
- total energy-change (2. order) :-0.1128123E-05  (-0.4171649E-08)
+ total energy-change (2. order) :-0.1127570E-05  (-0.4172443E-08)
  number of electron     639.9999688 magnetization      39.6291749
  augmentation part      394.4626814 magnetization      37.9230528
 
@@ -3557,12 +3582,12 @@ Automatic generation of k-mesh.
   weight for this iteration     100.00
 
  eigenvalues of (default mixing * dielectric matrix)
-  average eigenvalue GAMMA=   1.7688
-  9.1355  8.1451  8.1451  5.5693  1.9769  1.9769  2.5285  2.5285  2.5443  2.4912
-  2.4912  2.0440  2.0440  1.6107  1.6107  0.9875  0.9875  0.1186  1.2621  1.2621
-  1.3996  0.0671  0.0005  0.4014  0.4014  1.0560  1.0382  0.4337  0.5385  0.9543
-  0.9402  0.9622  0.9104  0.8080  0.5545  0.6079  0.6079  0.6587  0.6587  0.6078
-  0.6078  0.6146
+  average eigenvalue GAMMA=   1.8332
+ 11.8131 11.8131  4.5062  5.0489  2.7433  2.7433  0.9138  0.9138  2.8103  2.5254
+  2.5254  2.2269  2.2269  1.9249  1.9249  1.2986  1.2986  0.3407  1.3647  1.3647
+  1.4646  0.0732  0.0732  0.0238  0.0077  0.8400  0.9645  1.0328  0.7523  0.9376
+  0.9736  0.9839  0.8077  0.7940  0.5528  0.6342  0.6342  0.6721  0.6001  0.6001
+  0.6323  0.6117
 
  Free energy of the ion-electron system (eV)
   ---------------------------------------------------
@@ -3571,9 +3596,9 @@ Automatic generation of k-mesh.
   -Hartree energ DENC   =    -14371.74635156
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29387113
-  PAW double counting   =     72991.37601405   -77387.66594553
+  PAW double counting   =     72991.37601369   -77387.66594518
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43915557
+  eigenvalues    EBANDS =      4508.43915558
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -3590,17 +3615,17 @@ Automatic generation of k-mesh.
 --------------------------------------- Iteration      1(  53)  ---------------------------------------
 
 
-    POTLOK:  cpu time      0.1088: real time      0.1097
-    SETDIJ:  cpu time      0.0452: real time      0.0454
-     EDDAV:  cpu time     34.7049: real time     34.9071
+    POTLOK:  cpu time      0.0452: real time      0.0460
+    SETDIJ:  cpu time      0.0197: real time      0.0198
+     EDDAV:  cpu time     16.6533: real time     16.7406
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
-       DOS:  cpu time      0.0040: real time      0.0052
+       DOS:  cpu time      0.0024: real time      0.0024
     --------------------------------------------
-      LOOP:  cpu time     34.8629: real time     35.0674
+      LOOP:  cpu time     16.7206: real time     16.8088
 
  eigenvalue-minimisations  :  7504
- total energy-change (2. order) :-0.4493631E-07  ( 0.2984623E-07)
+ total energy-change (2. order) :-0.4642061E-07  ( 0.2984576E-07)
  number of electron     639.9999688 magnetization      39.6291749
  augmentation part      394.4626814 magnetization      37.9230528
 
@@ -3608,12 +3633,12 @@ Automatic generation of k-mesh.
   ---------------------------------------------------
   alpha Z        PSCENC =      2993.48475066
   Ewald energy   TEWEN  =    -60019.13585547
-  -Hartree energ DENC   =    -14371.74636872
+  -Hartree energ DENC   =    -14371.74636873
   -exchange      EXHF   =         0.00000000
   -V(xc)+E(xc)   XCENC  =      1965.29388521
-  PAW double counting   =     72991.37572595   -77387.66562322
+  PAW double counting   =     72991.37572547   -77387.66562274
   entropy T*S    EENTRO =         0.00000000
-  eigenvalues    EBANDS =      4508.43912439
+  eigenvalues    EBANDS =      4508.43912440
   atomic energy  EATOM  =     68969.65046335
   Solvation  Ediel_sol  =         0.00000000
   ---------------------------------------------------
@@ -3648,7 +3673,7 @@ Automatic generation of k-mesh.
  
  E-fermi :   9.3744     XC(G=0): -13.2457     alpha+bet :-16.4271
 
- val. band max:        9.5030456767   @ k =   0.2500   0.2500   0.0000
+ val. band max:        9.5030456766   @ k =   0.2500   0.2500   0.0000
  cond. band min:       9.2839126693   @ k =  -0.2500   0.5000   0.2500
  fundamental gap:     -0.2191330074
  Fermi energy:         9.3743969086
@@ -10925,43 +10950,43 @@ Automatic generation of k-mesh.
  -0.000   0.000  -0.000   0.000  -0.000  -0.000   0.000  -0.000
   0.000  -0.000  -0.000  -0.000   0.000   0.000  -0.000  -0.000
  total augmentation occupancy for first ion, spin component:           1
-  2.764   0.000   0.000  -0.000  -0.000  -1.253  -0.000  -0.000  -0.000   0.000  -0.000  -0.000  -0.000   0.000   0.000  -0.000
-  0.000   2.764  -0.000  -0.000  -0.000  -0.000  -1.253   0.000   0.000  -0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000
-  0.000  -0.000   3.545   0.000  -0.000  -0.000  -0.000  -1.602  -0.000   0.000  -0.000   0.000  -0.000   0.000   0.000   0.000
- -0.000  -0.000   0.000   2.764   0.000  -0.000   0.000  -0.000  -1.253  -0.000   0.000  -0.000   0.000  -0.000   0.000   0.000
- -0.000  -0.000  -0.000   0.000   3.545   0.000  -0.000   0.000  -0.000  -1.602  -0.000  -0.000  -0.000  -0.000  -0.000   0.000
- -1.253  -0.000   0.000  -0.000   0.000   1.445   0.000   0.000   0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000  -0.000
- -0.000  -1.253  -0.000   0.000  -0.000   0.000   1.445   0.000  -0.000   0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000
- -0.000   0.000  -1.602  -0.000   0.000   0.000   0.000   1.487   0.000  -0.000   0.000   0.000  -0.000  -0.000   0.000   0.000
- -0.000   0.000  -0.000  -1.253  -0.000   0.000  -0.000   0.000   1.445   0.000   0.000   0.000   0.000  -0.000  -0.000  -0.000
-  0.000  -0.000   0.000  -0.000  -1.602  -0.000   0.000  -0.000   0.000   1.487  -0.000  -0.000  -0.000  -0.000  -0.000  -0.000
- -0.000  -0.000  -0.000   0.000  -0.000   0.000  -0.000   0.000   0.000  -0.000   2.307  -0.322  -0.000  -0.000   0.000  -0.000
- -0.000   0.000   0.000  -0.000  -0.000  -0.000   0.000   0.000   0.000  -0.000  -0.322   0.052  -0.000  -0.000   0.000  -0.000
- -0.000  -0.000  -0.000   0.000   0.000   0.000  -0.000  -0.000   0.000   0.000  -0.000  -0.000   0.303   0.000  -0.000  -0.032
-  0.000   0.000   0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000  -0.000  -0.000  -0.000   0.000   0.303   0.000   0.000
-  0.000  -0.000   0.000   0.000   0.000  -0.000  -0.000  -0.000  -0.000  -0.000   0.000   0.000  -0.000   0.000   0.303   0.000
- -0.000  -0.000   0.000   0.000   0.000  -0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000  -0.032   0.000   0.000   0.004
- -0.000   0.000  -0.000  -0.000  -0.000   0.000   0.000  -0.000  -0.000  -0.000  -0.000   0.000  -0.000  -0.032  -0.000  -0.000
- -0.000   0.000  -0.000  -0.000   0.000   0.000  -0.000  -0.000  -0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.032  -0.000
+  2.764   0.000  -0.000  -0.000   0.000  -1.253  -0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000  -0.000   0.000  -0.000
+  0.000   2.764   0.000  -0.000   0.000  -0.000  -1.253  -0.000   0.000  -0.000  -0.000   0.000  -0.000  -0.000  -0.000   0.000
+ -0.000   0.000   3.545   0.000  -0.000  -0.000  -0.000  -1.602  -0.000   0.000   0.000   0.000   0.000   0.000   0.000  -0.000
+ -0.000  -0.000   0.000   2.764   0.000  -0.000   0.000  -0.000  -1.253  -0.000  -0.000  -0.000  -0.000   0.000   0.000  -0.000
+  0.000   0.000  -0.000   0.000   3.545  -0.000   0.000   0.000  -0.000  -1.602   0.000  -0.000  -0.000   0.000   0.000   0.000
+ -1.253  -0.000  -0.000  -0.000  -0.000   1.445   0.000   0.000  -0.000  -0.000   0.000   0.000  -0.000   0.000   0.000  -0.000
+ -0.000  -1.253  -0.000   0.000   0.000   0.000   1.445  -0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000   0.000   0.000
+ -0.000  -0.000  -1.602  -0.000   0.000   0.000  -0.000   1.487   0.000  -0.000  -0.000  -0.000   0.000   0.000  -0.000   0.000
+  0.000   0.000  -0.000  -1.253  -0.000  -0.000  -0.000   0.000   1.445   0.000   0.000  -0.000   0.000   0.000  -0.000  -0.000
+  0.000  -0.000   0.000  -0.000  -1.602  -0.000   0.000  -0.000   0.000   1.487   0.000   0.000   0.000   0.000   0.000  -0.000
+  0.000  -0.000   0.000  -0.000   0.000   0.000  -0.000  -0.000   0.000   0.000   2.307  -0.322   0.000   0.000   0.000   0.000
+ -0.000   0.000   0.000  -0.000  -0.000   0.000   0.000  -0.000  -0.000   0.000  -0.322   0.052  -0.000  -0.000  -0.000  -0.000
+ -0.000  -0.000   0.000  -0.000  -0.000  -0.000  -0.000   0.000   0.000   0.000   0.000  -0.000   0.303  -0.000  -0.000  -0.032
+ -0.000  -0.000   0.000   0.000   0.000   0.000  -0.000   0.000   0.000   0.000   0.000  -0.000  -0.000   0.303   0.000   0.000
+  0.000  -0.000   0.000   0.000  -0.000   0.000   0.000  -0.000  -0.000  -0.000   0.000  -0.000  -0.000   0.000   0.303   0.000
+ -0.000   0.000  -0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000   0.000   0.000  -0.000  -0.032   0.000   0.000   0.004
+  0.000   0.000   0.000  -0.000   0.000  -0.000  -0.000  -0.000  -0.000  -0.000  -0.000  -0.000  -0.000  -0.032  -0.000  -0.000
+ -0.000  -0.000  -0.000  -0.000  -0.000  -0.000   0.000   0.000  -0.000   0.000   0.000  -0.000   0.000  -0.000  -0.032  -0.000
  total augmentation occupancy for first ion, spin component:           2
-  1.050   0.000   0.000  -0.000   0.000  -0.526  -0.000  -0.000  -0.000   0.000   0.000  -0.000  -0.000   0.000   0.000   0.000
-  0.000   1.050  -0.000  -0.000  -0.000  -0.000  -0.526  -0.000   0.000   0.000  -0.000  -0.000   0.000  -0.000   0.000  -0.000
-  0.000  -0.000   0.584  -0.000  -0.000  -0.000   0.000  -0.291  -0.000   0.000  -0.000   0.000   0.000  -0.000   0.000  -0.000
- -0.000  -0.000  -0.000   1.050   0.000  -0.000   0.000  -0.000  -0.526  -0.000  -0.000   0.000  -0.000  -0.000   0.000   0.000
-  0.000  -0.000  -0.000   0.000   0.584   0.000   0.000   0.000  -0.000  -0.291  -0.000   0.000  -0.000   0.000   0.000   0.000
- -0.526  -0.000  -0.000  -0.000   0.000   0.180   0.000   0.000  -0.000  -0.000   0.000   0.000   0.000   0.000  -0.000   0.000
- -0.000  -0.526   0.000   0.000   0.000   0.000   0.180  -0.000  -0.000  -0.000  -0.000  -0.000   0.000  -0.000   0.000  -0.000
- -0.000  -0.000  -0.291  -0.000   0.000   0.000  -0.000   0.083   0.000  -0.000  -0.000  -0.000   0.000   0.000  -0.000  -0.000
- -0.000   0.000  -0.000  -0.526  -0.000  -0.000  -0.000   0.000   0.180  -0.000  -0.000   0.000  -0.000  -0.000  -0.000  -0.000
-  0.000   0.000   0.000  -0.000  -0.291  -0.000  -0.000  -0.000  -0.000   0.083  -0.000  -0.000   0.000   0.000   0.000   0.000
-  0.000  -0.000  -0.000  -0.000  -0.000   0.000  -0.000  -0.000  -0.000  -0.000  -0.131   0.043   0.000  -0.000   0.000  -0.000
- -0.000  -0.000   0.000   0.000   0.000   0.000  -0.000  -0.000   0.000  -0.000   0.043  -0.009  -0.000  -0.000   0.000  -0.000
- -0.000   0.000   0.000  -0.000  -0.000   0.000   0.000   0.000  -0.000   0.000   0.000  -0.000  -0.017   0.000   0.000   0.003
-  0.000  -0.000  -0.000  -0.000  -0.000   0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000   0.000  -0.017   0.000  -0.000
-  0.000   0.000   0.000   0.000  -0.000  -0.000   0.000  -0.000  -0.000   0.000   0.000   0.000   0.000   0.000  -0.017  -0.000
-  0.000  -0.000   0.000   0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000  -0.000  -0.000   0.003  -0.000  -0.000  -0.000
-  0.000  -0.000   0.000  -0.000  -0.000  -0.000   0.000  -0.000  -0.000   0.000   0.000   0.000  -0.000   0.003   0.000   0.000
- -0.000   0.000  -0.000   0.000   0.000  -0.000  -0.000  -0.000   0.000   0.000  -0.000  -0.000  -0.000   0.000   0.003   0.000
+  1.050   0.000   0.000   0.000   0.000  -0.526  -0.000  -0.000  -0.000   0.000   0.000   0.000  -0.000  -0.000  -0.000   0.000
+  0.000   1.050  -0.000  -0.000  -0.000  -0.000  -0.526   0.000   0.000  -0.000   0.000   0.000   0.000   0.000  -0.000   0.000
+  0.000  -0.000   0.584   0.000  -0.000  -0.000  -0.000  -0.291  -0.000   0.000   0.000  -0.000  -0.000   0.000   0.000   0.000
+  0.000  -0.000   0.000   1.050   0.000   0.000   0.000  -0.000  -0.526  -0.000  -0.000   0.000  -0.000  -0.000  -0.000  -0.000
+  0.000  -0.000  -0.000   0.000   0.584  -0.000   0.000   0.000  -0.000  -0.291  -0.000   0.000  -0.000  -0.000  -0.000   0.000
+ -0.526  -0.000  -0.000   0.000  -0.000   0.180   0.000   0.000   0.000   0.000  -0.000   0.000  -0.000  -0.000  -0.000  -0.000
+ -0.000  -0.526  -0.000   0.000   0.000   0.000   0.180  -0.000  -0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000  -0.000
+ -0.000   0.000  -0.291  -0.000   0.000   0.000  -0.000   0.083  -0.000  -0.000  -0.000   0.000  -0.000  -0.000  -0.000   0.000
+ -0.000   0.000  -0.000  -0.526  -0.000   0.000  -0.000  -0.000   0.180   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+  0.000  -0.000   0.000  -0.000  -0.291   0.000  -0.000  -0.000   0.000   0.083   0.000   0.000  -0.000  -0.000   0.000   0.000
+  0.000   0.000   0.000  -0.000  -0.000  -0.000   0.000  -0.000   0.000   0.000  -0.131   0.043  -0.000  -0.000  -0.000   0.000
+  0.000   0.000  -0.000   0.000   0.000   0.000  -0.000   0.000   0.000   0.000   0.043  -0.009   0.000   0.000   0.000   0.000
+ -0.000   0.000   0.000  -0.000  -0.000  -0.000   0.000   0.000   0.000   0.000  -0.000   0.000  -0.017   0.000  -0.000   0.003
+ -0.000   0.000   0.000  -0.000  -0.000  -0.000  -0.000   0.000   0.000  -0.000  -0.000   0.000   0.000  -0.017  -0.000  -0.000
+ -0.000  -0.000   0.000  -0.000  -0.000  -0.000  -0.000  -0.000   0.000   0.000  -0.000   0.000  -0.000  -0.000  -0.017  -0.000
+  0.000   0.000   0.000  -0.000   0.000  -0.000  -0.000  -0.000   0.000  -0.000   0.000   0.000   0.003  -0.000  -0.000  -0.000
+  0.000  -0.000   0.000   0.000  -0.000   0.000  -0.000  -0.000   0.000  -0.000  -0.000   0.000   0.000   0.003   0.000   0.000
+ -0.000   0.000   0.000   0.000  -0.000  -0.000   0.000  -0.000   0.000  -0.000  -0.000   0.000  -0.000   0.000   0.003   0.000
 
 
 ------------------------ aborting loop because EDIFF is reached ----------------------------------------
@@ -11114,30 +11139,30 @@ tot         31.798  31.767 531.472 595.038
 --------------------------------------------------
 tot         -0.399  -1.581  42.395  40.416
  
-    CHARGE:  cpu time      0.6723: real time      0.6761
-    FORLOC:  cpu time      0.0224: real time      0.0225
-    FORNL :  cpu time     38.1994: real time     38.4022
-    STRESS:  cpu time     44.3150: real time     44.5505
-    FORCOR:  cpu time      0.1524: real time      0.1541
-    FORHAR:  cpu time      0.0316: real time      0.0318
-    MIXING:  cpu time      0.0287: real time      0.0289
-    OFIELD:  cpu time      0.0000: real time      0.0000
+    CHARGE:  cpu time      0.4630: real time      0.4648
+    FORLOC:  cpu time      0.0087: real time      0.0088
+    FORNL :  cpu time     15.3224: real time     15.3903
+    STRESS:  cpu time     18.8984: real time     18.9928
+    FORCOR:  cpu time      0.0511: real time      0.0514
+    FORHAR:  cpu time      0.0128: real time      0.0129
+    MIXING:  cpu time      0.0141: real time      0.0141
+    OFIELD:  cpu time      0.0001: real time      0.0001
 
   FORCE on cell =-STRESS in cart. coord.  units (eV):
   Direction    XX          YY          ZZ          XY          YZ          ZX
   --------------------------------------------------------------------------------------
   Alpha Z  2993.48475  2993.48475  2993.48475
-  Ewald  -20006.49990-20006.49990-20006.49990    -0.00000    -0.00000     0.00000
+  Ewald  -20006.49990-20006.49990-20006.49990     0.00000    -0.00000     0.00000
   Hartree  4790.56364  4790.56364  4790.56364     0.00000     0.00000     0.00000
   E(xc)   -3522.07806 -3522.07806 -3522.07806    -0.00283    -0.00283    -0.00283
   Local     -16.27393   -16.27392   -16.27393     0.03252     0.03252     0.03251
-  n-local  -507.43053  -493.11984  -505.24334     7.61665    -6.89982    -9.50059
-  augment 11271.40379 11271.40378 11271.40379    -0.03865    -0.03865    -0.03865
-  Kinetic  4977.92295  4998.67469  4984.40601    14.23444   -13.07949   -15.84677
+  n-local  -507.40709  -493.11984  -505.26678     7.73585    -7.01902    -9.50106
+  augment 11271.40379 11271.40378 11271.40379    -0.03865    -0.03866    -0.03865
+  Kinetic  4978.00721  4998.67469  4984.32175    14.33405   -13.17910   -15.84677
   Fock        0.00000     0.00000     0.00000     0.00000     0.00000     0.00000
   -------------------------------------------------------------------------------------
-  Total      -4.32972    -4.32972    -4.32972     0.00000     0.00000     0.00000
-  in kB      -9.94082    -9.94082    -9.94082     0.00000     0.00000     0.00000
+  Total      -4.32972    -4.32972    -4.32972    -0.00000     0.00000    -0.00000
+  in kB      -9.94082    -9.94082    -9.94082    -0.00000     0.00000    -0.00000
   external pressure =       -9.94 kB  Pullay stress =        0.00 kB
 
 
@@ -11157,140 +11182,140 @@ tot         -0.399  -1.581  42.395  40.416
  FORCES acting on ions
     electron-ion (+dipol)            ewald-force                    non-local-force                 convergence-correction
  -----------------------------------------------------------------------------------------------
-   -.279E-12 -.219E-12 -.941E-13   -.119E-12 0.782E-13 0.126E-12   0.925E-20 -.258E-20 -.138E-19   0.109E-12 0.119E-12 -.124E-12
-   0.561E-12 -.139E-12 0.663E-12   -.119E-12 0.782E-13 0.126E-12   0.839E-20 -.728E-21 -.107E-19   0.217E-13 -.419E-14 -.180E-12
-   0.113E-11 -.244E-13 0.112E-11   -.117E-12 0.782E-13 0.126E-12   0.686E-20 -.321E-20 -.500E-20   -.156E-15 -.132E-12 -.760E-13
-   0.175E-11 -.231E-12 0.176E-11   -.117E-12 0.782E-13 0.126E-12   0.104E-19 -.497E-20 -.990E-21   0.164E-12 -.706E-13 0.982E-13
-   -.257E-12 0.561E-12 0.679E-12   0.108E-12 0.480E-13 0.107E-12   0.113E-20 0.355E-20 -.332E-20   -.232E-13 0.915E-13 -.244E-12
-   0.512E-12 0.556E-12 0.128E-11   0.108E-12 0.480E-13 0.107E-12   0.131E-20 0.414E-20 -.173E-19   -.530E-13 0.602E-13 -.108E-12
-   0.101E-11 0.589E-12 0.175E-11   0.108E-12 0.480E-13 0.107E-12   -.188E-20 0.553E-20 -.127E-19   -.553E-14 -.169E-15 0.252E-13
-   0.159E-11 0.471E-12 0.251E-11   0.108E-12 0.480E-13 0.107E-12   0.810E-20 0.348E-20 -.821E-20   0.205E-12 -.383E-13 0.695E-13
-   -.268E-12 0.116E-11 0.123E-11   0.355E-13 0.689E-13 0.114E-12   0.516E-20 0.145E-19 0.216E-19   -.423E-13 0.120E-12 -.110E-12
-   0.467E-12 0.105E-11 0.182E-11   0.355E-13 0.689E-13 0.114E-12   0.161E-19 0.163E-19 0.233E-19   -.385E-13 0.195E-12 0.377E-13
-   0.995E-12 0.109E-11 0.240E-11   0.355E-13 0.689E-13 0.114E-12   0.658E-20 0.172E-19 0.295E-19   -.354E-13 0.134E-12 0.355E-13
-   0.165E-11 0.106E-11 0.315E-11   0.355E-13 0.689E-13 0.114E-12   0.132E-19 0.202E-19 0.204E-19   0.108E-12 0.312E-14 0.301E-13
-   -.405E-12 0.174E-11 0.181E-11   0.110E-12 -.462E-13 0.105E-13   0.228E-19 0.416E-20 0.317E-19   0.442E-13 0.183E-12 -.342E-13
-   0.386E-12 0.170E-11 0.254E-11   0.110E-12 -.462E-13 0.105E-13   0.269E-19 0.175E-20 0.335E-19   0.133E-13 0.169E-12 -.301E-13
-   0.985E-12 0.177E-11 0.305E-11   0.117E-12 -.462E-13 0.105E-13   0.240E-19 0.275E-20 0.333E-19   -.764E-13 0.669E-13 -.397E-13
-   0.170E-11 0.170E-11 0.381E-11   0.117E-12 -.462E-13 -.463E-13   0.308E-19 0.544E-20 0.291E-19   0.426E-13 0.519E-14 0.325E-13
-   0.544E-11 0.639E-12 0.472E-11   -.198E-12 0.728E-13 0.302E-13   0.953E-20 0.485E-21 0.173E-19   -.143E-12 0.355E-13 -.882E-13
-   -.201E-12 0.632E-12 -.103E-11   -.198E-12 0.728E-13 0.302E-13   -.254E-20 -.285E-20 0.932E-20   -.138E-12 -.419E-13 -.291E-13
-   0.171E-12 0.682E-12 -.621E-12   -.197E-12 0.728E-13 0.302E-13   0.859E-20 0.517E-21 0.111E-19   0.330E-13 -.105E-12 0.127E-12
-   0.772E-12 0.501E-12 0.425E-13   -.197E-12 0.728E-13 -.266E-13   0.474E-20 0.268E-20 0.124E-19   0.238E-12 -.832E-13 0.291E-12
-   0.262E-11 -.731E-12 0.833E-12   0.691E-13 0.176E-13 0.189E-14   0.376E-20 0.567E-20 -.558E-22   -.169E-12 0.617E-13 -.126E-12
-   0.230E-12 0.617E-12 -.499E-12   0.122E-13 0.176E-13 -.112E-12   0.251E-20 -.382E-20 -.149E-19   -.145E-12 0.919E-13 0.621E-13
-   0.102E-12 0.115E-11 -.607E-13   0.127E-13 0.158E-13 -.111E-12   -.149E-20 0.779E-20 -.572E-20   0.490E-13 -.965E-14 0.201E-12
-   0.810E-12 0.111E-11 0.849E-12   0.127E-13 0.158E-13 -.168E-12   0.620E-20 0.368E-20 -.248E-19   0.165E-12 -.116E-12 0.110E-12
-   0.389E-11 -.229E-11 0.394E-12   0.829E-13 0.835E-13 0.675E-13   0.925E-20 -.229E-20 0.163E-20   -.105E-12 0.100E-12 0.950E-13
-   0.618E-12 -.266E-13 -.855E-12   0.261E-13 0.835E-13 -.462E-13   0.141E-19 0.190E-20 0.355E-20   -.175E-12 0.125E-12 0.186E-12
-   0.151E-11 -.346E-12 -.201E-12   0.265E-13 0.817E-13 -.462E-13   0.373E-20 -.440E-20 0.236E-20   -.576E-13 -.320E-13 0.133E-12
-   0.177E-11 0.650E-13 0.586E-12   0.265E-13 0.817E-13 -.103E-12   0.114E-19 -.216E-20 0.526E-20   0.604E-13 -.104E-12 0.147E-12
-   0.249E-11 0.488E-12 0.189E-11   0.668E-13 0.349E-13 -.533E-13   0.148E-19 -.863E-21 0.177E-19   -.108E-12 0.117E-12 0.123E-12
-   0.172E-12 0.197E-11 0.853E-12   0.668E-13 0.349E-13 -.167E-12   0.118E-19 0.356E-20 0.387E-20   -.204E-12 0.515E-14 0.323E-13
-   0.177E-12 0.253E-11 0.138E-11   0.708E-13 0.344E-13 -.167E-12   0.838E-20 0.897E-21 0.923E-20   -.954E-13 -.102E-12 0.953E-13
-   0.127E-11 0.190E-11 0.203E-11   0.708E-13 0.344E-13 -.167E-12   0.152E-19 0.129E-20 0.703E-20   0.115E-12 -.689E-13 0.255E-12
-   0.109E-10 0.122E-11 0.938E-11   -.105E-12 0.755E-13 0.835E-13   -.719E-20 0.314E-20 0.668E-20   -.300E-12 0.258E-13 -.110E-12
-   0.435E-11 0.114E-11 0.287E-11   -.105E-12 0.755E-13 -.302E-13   0.430E-21 -.728E-21 -.465E-20   -.830E-13 0.400E-13 -.404E-13
-   -.940E-12 0.124E-11 -.235E-11   -.105E-12 0.755E-13 -.302E-13   -.311E-20 0.290E-20 0.547E-20   0.134E-12 -.569E-13 0.150E-12
-   -.558E-11 0.117E-11 -.714E-11   -.105E-12 0.755E-13 -.302E-13   0.445E-20 -.865E-21 -.133E-19   0.403E-13 -.123E-12 0.213E-12
-   0.516E-11 0.375E-11 0.664E-11   -.639E-13 0.195E-13 0.543E-13   -.353E-20 -.520E-20 0.132E-19   -.218E-12 0.414E-13 -.985E-13
-   0.700E-12 0.205E-11 0.515E-12   -.639E-13 0.195E-13 -.594E-13   -.295E-20 -.556E-20 -.575E-20   -.936E-13 0.468E-13 0.644E-13
-   -.354E-11 0.315E-11 -.273E-11   -.639E-13 0.195E-13 -.593E-13   -.174E-22 -.700E-20 0.148E-19   0.649E-13 -.154E-12 0.143E-12
-   -.475E-11 0.750E-11 0.215E-12   -.639E-13 0.195E-13 -.593E-13   -.647E-20 -.560E-20 0.105E-20   0.502E-13 -.219E-12 0.632E-13
-   0.525E-11 -.149E-11 0.139E-11   -.108E-12 0.284E-13 -.497E-13   -.485E-20 -.303E-20 0.212E-19   -.250E-12 0.667E-13 0.108E-12
-   -.493E-13 -.342E-12 -.273E-11   -.108E-12 0.284E-13 -.497E-13   0.338E-20 -.839E-20 0.211E-20   -.199E-12 0.282E-13 0.117E-12
-   0.162E-12 0.148E-11 -.102E-11   -.108E-12 0.284E-13 -.497E-13   -.112E-21 -.323E-20 0.200E-19   -.763E-13 -.118E-12 0.793E-13
-   -.116E-11 0.579E-11 0.174E-11   -.108E-12 0.284E-13 -.497E-13   0.197E-20 -.125E-19 0.113E-19   0.292E-13 -.126E-12 0.185E-12
-   0.517E-11 -.611E-11 -.335E-11   -.657E-13 0.373E-13 -.114E-12   -.741E-20 -.331E-20 0.180E-19   -.323E-12 0.126E-13 0.785E-13
-   0.420E-11 -.143E-11 0.176E-12   -.123E-12 0.373E-13 -.114E-12   -.428E-21 -.610E-20 0.218E-19   -.184E-12 -.206E-13 0.337E-13
-   0.258E-11 0.208E-11 0.175E-11   -.119E-12 0.373E-13 -.114E-12   -.333E-20 -.250E-20 0.301E-19   -.485E-14 -.388E-13 0.131E-12
-   -.389E-12 0.101E-11 -.233E-11   -.119E-12 0.373E-13 -.171E-12   0.240E-20 -.120E-19 0.252E-19   0.183E-13 -.680E-13 0.344E-12
-   -.927E-11 0.172E-11 -.114E-10   -.282E-13 0.391E-13 0.711E-14   -.141E-20 -.186E-20 -.110E-19   0.458E-13 0.264E-12 -.136E-12
-   0.957E-11 0.169E-11 0.768E-11   -.282E-13 0.391E-13 0.711E-14   0.204E-20 -.617E-21 -.368E-20   0.263E-12 0.230E-12 -.168E-12
-   0.300E-11 0.187E-11 0.938E-12   -.211E-13 0.391E-13 0.711E-14   -.472E-21 -.297E-20 -.476E-20   0.204E-12 0.835E-13 -.365E-13
-   -.100E-12 0.179E-11 -.227E-11   -.779E-13 0.391E-13 0.711E-14   0.976E-21 -.251E-20 -.559E-20   0.913E-13 0.309E-13 0.379E-13
-   -.385E-11 0.118E-10 0.397E-11   0.915E-13 -.438E-13 0.629E-14   0.801E-20 -.394E-20 0.208E-20   0.789E-13 0.242E-12 -.216E-12
-   0.397E-11 0.430E-11 0.494E-11   0.915E-13 -.438E-13 -.506E-13   0.496E-20 -.942E-20 -.310E-20   0.164E-12 0.175E-12 -.119E-12
-   0.145E-11 0.307E-11 0.978E-12   0.916E-13 -.442E-13 -.506E-13   0.558E-20 -.627E-20 -.755E-20   0.164E-12 -.262E-14 -.444E-13
-   -.402E-11 0.432E-11 -.312E-11   0.347E-13 -.442E-13 -.507E-13   0.816E-20 -.894E-20 -.126E-19   0.199E-12 0.393E-14 0.113E-13
-   -.403E-11 0.572E-11 -.244E-11   -.427E-13 -.728E-13 0.711E-14   0.357E-20 0.908E-20 0.216E-19   0.154E-13 0.235E-12 -.122E-12
-   0.418E-11 0.465E-12 0.127E-11   -.427E-13 -.728E-13 -.497E-13   0.615E-20 0.758E-20 0.178E-19   0.105E-12 0.227E-12 -.746E-13
-   -.577E-12 0.501E-12 -.349E-11   -.356E-13 -.746E-13 -.497E-13   0.798E-20 0.900E-20 0.271E-19   0.137E-12 0.198E-12 -.417E-13
-   0.316E-11 0.563E-11 0.475E-11   -.355E-13 -.746E-13 -.497E-13   0.886E-20 0.473E-20 0.283E-19   0.198E-12 0.126E-12 0.324E-13
-   -.401E-11 0.240E-11 -.576E-11   0.408E-13 -.979E-13 0.939E-14   0.129E-19 0.111E-19 0.953E-20   -.333E-13 0.226E-12 -.108E-12
-   0.547E-11 -.518E-11 -.292E-11   -.161E-13 -.979E-13 -.474E-13   0.122E-19 0.959E-20 0.217E-19   0.208E-12 0.271E-12 -.554E-13
-   0.643E-11 0.230E-11 0.467E-11   -.126E-13 -.977E-13 -.486E-13   0.127E-19 0.133E-19 0.135E-19   0.141E-12 0.244E-12 -.371E-13
-   0.283E-11 0.367E-11 0.232E-11   -.126E-13 -.977E-13 -.105E-12   0.106E-19 0.587E-20 0.159E-19   0.906E-13 0.136E-12 0.955E-13
+   -.189E-12 -.264E-12 -.687E-13   -.119E-12 0.782E-13 0.126E-12   0.376E-20 0.237E-20 -.189E-19   -.513E-13 0.266E-12 -.189E-12
+   0.526E-12 -.116E-12 0.411E-12   -.119E-12 0.782E-13 0.126E-12   0.124E-20 0.350E-20 0.102E-19   0.252E-13 0.430E-13 0.959E-13
+   0.114E-11 -.408E-13 0.109E-11   -.117E-12 0.782E-13 0.126E-12   0.474E-20 0.696E-20 -.298E-19   0.194E-13 -.102E-12 -.964E-14
+   0.179E-11 -.321E-12 0.188E-11   -.117E-12 0.782E-13 0.126E-12   0.611E-20 -.137E-20 0.178E-19   0.113E-12 0.578E-13 -.574E-13
+   -.327E-12 0.565E-12 0.647E-12   0.108E-12 0.480E-13 0.107E-12   0.162E-20 -.159E-19 -.380E-19   -.205E-13 0.159E-12 -.165E-12
+   0.450E-12 0.710E-12 0.131E-11   0.108E-12 0.480E-13 0.107E-12   -.765E-20 -.205E-20 -.236E-20   0.236E-14 -.396E-13 -.105E-12
+   0.944E-12 0.698E-12 0.174E-11   0.108E-12 0.480E-13 0.107E-12   -.160E-20 -.128E-19 -.364E-19   0.103E-12 -.761E-13 0.556E-13
+   0.164E-11 0.409E-12 0.261E-11   0.108E-12 0.480E-13 0.107E-12   -.775E-20 -.550E-20 -.944E-20   0.138E-12 0.869E-13 -.185E-13
+   -.303E-12 0.120E-11 0.127E-11   0.355E-13 0.689E-13 0.114E-12   0.300E-20 0.158E-19 -.220E-19   -.735E-13 0.157E-12 -.193E-12
+   0.368E-12 0.120E-11 0.181E-11   0.355E-13 0.689E-13 0.114E-12   0.710E-21 0.832E-20 0.299E-19   0.810E-13 0.790E-13 -.109E-13
+   0.877E-12 0.118E-11 0.234E-11   0.355E-13 0.689E-13 0.114E-12   -.124E-20 0.103E-19 -.271E-19   0.140E-12 0.279E-13 0.125E-12
+   0.170E-11 0.103E-11 0.325E-11   0.355E-13 0.689E-13 0.114E-12   0.647E-21 0.135E-19 0.281E-19   0.503E-13 0.745E-13 -.180E-13
+   -.305E-12 0.166E-11 0.189E-11   0.110E-12 -.462E-13 0.105E-13   -.455E-20 0.139E-19 -.189E-19   -.799E-13 0.302E-12 -.245E-12
+   0.323E-12 0.177E-11 0.240E-11   0.110E-12 -.462E-13 0.105E-13   -.106E-19 0.876E-20 -.157E-19   0.112E-12 0.109E-12 0.609E-13
+   0.960E-12 0.181E-11 0.296E-11   0.117E-12 -.462E-13 0.105E-13   -.181E-20 0.122E-19 -.281E-19   0.579E-13 -.289E-13 0.949E-13
+   0.175E-11 0.159E-11 0.381E-11   0.117E-12 -.462E-13 -.463E-13   -.114E-19 0.574E-20 -.652E-20   0.290E-13 0.999E-13 -.284E-14
+   0.546E-11 0.519E-12 0.464E-11   -.198E-12 0.728E-13 0.302E-13   0.525E-20 -.876E-20 0.129E-19   -.300E-12 0.762E-13 -.293E-13
+   -.267E-12 0.571E-12 -.121E-11   -.198E-12 0.728E-13 0.302E-13   0.114E-19 -.504E-20 0.977E-20   -.185E-12 -.959E-13 0.198E-12
+   0.590E-13 0.619E-12 -.649E-12   -.197E-12 0.728E-13 0.302E-13   0.131E-19 -.850E-20 0.123E-19   0.849E-13 -.188E-12 0.234E-12
+   0.901E-12 0.414E-12 0.197E-12   -.197E-12 0.728E-13 -.266E-13   0.139E-19 -.696E-20 0.917E-20   0.206E-13 -.889E-13 0.119E-12
+   0.254E-11 -.723E-12 0.839E-12   0.691E-13 0.176E-13 0.189E-14   -.341E-20 -.196E-20 -.923E-20   -.226E-12 0.302E-13 -.587E-13
+   0.300E-13 0.675E-12 -.439E-12   0.122E-13 0.176E-13 -.112E-12   -.131E-21 -.294E-20 0.223E-19   -.673E-13 -.285E-13 0.981E-13
+   -.502E-14 0.118E-11 -.222E-13   0.127E-13 0.158E-13 -.111E-12   0.117E-20 -.102E-20 -.328E-20   0.798E-13 -.127E-12 0.230E-12
+   0.841E-12 0.107E-11 0.893E-12   0.127E-13 0.158E-13 -.168E-12   -.204E-20 0.503E-21 0.246E-19   0.463E-16 -.110E-12 0.116E-12
+   0.384E-11 -.236E-11 0.501E-12   0.829E-13 0.835E-13 0.675E-13   0.104E-20 -.128E-20 -.167E-19   -.198E-12 0.143E-12 -.142E-13
+   0.369E-12 0.164E-13 -.789E-12   0.261E-13 0.835E-13 -.462E-13   0.564E-20 -.466E-20 0.224E-19   -.701E-14 -.685E-14 0.132E-12
+   0.143E-11 -.312E-12 -.149E-12   0.265E-13 0.817E-13 -.462E-13   0.129E-19 -.117E-20 -.153E-19   -.293E-13 -.184E-12 0.155E-12
+   0.173E-11 -.169E-13 0.700E-12   0.265E-13 0.817E-13 -.103E-12   0.372E-20 -.448E-20 0.170E-19   0.829E-14 -.781E-13 0.128E-12
+   0.253E-11 0.387E-12 0.203E-11   0.668E-13 0.349E-13 -.533E-13   0.361E-20 0.956E-20 -.229E-19   -.262E-12 0.160E-12 -.914E-13
+   0.268E-13 0.199E-11 0.758E-12   0.668E-13 0.349E-13 -.167E-12   0.684E-20 0.119E-19 0.514E-20   -.101E-12 -.110E-12 0.151E-12
+   0.108E-12 0.248E-11 0.128E-11   0.708E-13 0.344E-13 -.167E-12   0.326E-20 0.351E-20 -.198E-19   -.350E-13 -.187E-12 0.273E-12
+   0.130E-11 0.172E-11 0.203E-11   0.708E-13 0.344E-13 -.167E-12   0.239E-20 0.153E-19 0.874E-20   0.295E-13 0.442E-14 0.255E-12
+   0.109E-10 0.120E-11 0.922E-11   -.105E-12 0.755E-13 0.835E-13   -.601E-20 -.523E-20 0.266E-19   -.294E-12 0.149E-12 -.128E-12
+   0.428E-11 0.119E-11 0.266E-11   -.105E-12 0.755E-13 -.302E-13   -.145E-20 -.746E-20 0.342E-19   0.210E-13 0.336E-13 0.110E-12
+   -.854E-12 0.131E-11 -.233E-11   -.105E-12 0.755E-13 -.302E-13   -.198E-20 -.874E-20 0.120E-19   0.146E-12 -.112E-12 0.935E-13
+   -.545E-11 0.116E-11 -.709E-11   -.105E-12 0.755E-13 -.302E-13   -.447E-20 -.467E-20 0.356E-19   -.386E-13 -.658E-13 0.997E-15
+   0.515E-11 0.381E-11 0.659E-11   -.639E-13 0.195E-13 0.543E-13   -.117E-19 0.843E-20 -.250E-19   -.234E-12 0.111E-12 -.122E-12
+   0.584E-12 0.218E-11 0.460E-12   -.639E-13 0.195E-13 -.594E-13   -.490E-20 -.573E-20 0.261E-20   0.490E-13 0.101E-13 0.768E-13
+   -.350E-11 0.314E-11 -.272E-11   -.639E-13 0.195E-13 -.593E-13   -.143E-19 0.986E-20 -.235E-19   0.673E-13 -.107E-12 0.582E-13
+   -.470E-11 0.742E-11 0.167E-12   -.639E-13 0.195E-13 -.593E-13   -.573E-21 -.387E-20 0.115E-19   0.210E-13 -.550E-13 0.407E-13
+   0.525E-11 -.142E-11 0.141E-11   -.108E-12 0.284E-13 -.497E-13   -.231E-20 0.102E-19 -.400E-20   -.226E-12 0.144E-12 -.543E-13
+   -.188E-12 -.179E-12 -.274E-11   -.108E-12 0.284E-13 -.497E-13   -.264E-20 -.340E-20 0.273E-19   0.937E-15 -.368E-13 -.200E-13
+   0.687E-13 0.153E-11 -.103E-11   -.108E-12 0.284E-13 -.497E-13   -.234E-20 0.296E-20 -.403E-20   0.940E-13 -.112E-12 0.664E-13
+   -.109E-11 0.576E-11 0.179E-11   -.108E-12 0.284E-13 -.497E-13   -.667E-20 0.793E-20 0.203E-19   -.883E-14 0.233E-13 0.792E-13
+   0.518E-11 -.608E-11 -.331E-11   -.657E-13 0.373E-13 -.114E-12   -.849E-20 0.308E-20 0.485E-20   -.274E-12 0.745E-13 -.201E-12
+   0.411E-11 -.137E-11 0.459E-13   -.123E-12 0.373E-13 -.114E-12   -.128E-19 0.243E-20 -.552E-21   -.282E-13 -.617E-13 0.178E-13
+   0.256E-11 0.212E-11 0.162E-11   -.119E-12 0.373E-13 -.114E-12   -.672E-20 0.125E-19 0.564E-22   0.156E-12 -.123E-12 0.205E-12
+   -.213E-12 0.101E-11 -.224E-11   -.119E-12 0.373E-13 -.171E-12   -.876E-20 0.142E-19 -.368E-20   -.758E-13 -.343E-13 0.102E-12
+   -.923E-11 0.170E-11 -.114E-10   -.282E-13 0.391E-13 0.711E-14   -.481E-20 -.144E-19 0.236E-19   -.776E-13 0.286E-12 -.199E-12
+   0.961E-11 0.177E-11 0.741E-11   -.282E-13 0.391E-13 0.711E-14   -.185E-21 -.169E-19 0.406E-19   0.196E-12 0.141E-12 0.925E-13
+   0.305E-11 0.180E-11 0.944E-12   -.211E-13 0.391E-13 0.711E-14   -.715E-20 -.115E-19 0.318E-19   0.158E-12 0.488E-13 -.559E-13
+   -.441E-13 0.163E-11 -.227E-11   -.779E-13 0.391E-13 0.711E-14   -.370E-20 -.168E-19 0.282E-19   0.421E-13 0.120E-12 -.802E-13
+   -.386E-11 0.119E-10 0.390E-11   0.915E-13 -.438E-13 0.629E-14   -.128E-19 -.828E-20 -.162E-19   0.172E-13 0.231E-12 -.133E-12
+   0.389E-11 0.441E-11 0.487E-11   0.915E-13 -.438E-13 -.506E-13   -.953E-20 -.375E-20 0.201E-19   0.173E-12 0.856E-13 -.780E-13
+   0.146E-11 0.309E-11 0.951E-12   0.916E-13 -.442E-13 -.506E-13   -.162E-19 -.956E-20 -.187E-19   0.158E-12 -.250E-13 -.280E-13
+   -.392E-11 0.428E-11 -.309E-11   0.347E-13 -.442E-13 -.507E-13   -.120E-19 -.892E-20 0.147E-19   0.607E-13 0.626E-13 -.224E-13
+   -.403E-11 0.579E-11 -.245E-11   -.427E-13 -.728E-13 0.711E-14   -.656E-20 -.248E-19 0.212E-20   -.329E-13 0.192E-12 -.170E-12
+   0.411E-11 0.664E-12 0.124E-11   -.427E-13 -.728E-13 -.497E-13   -.144E-19 0.157E-20 0.447E-19   0.134E-12 0.713E-14 -.104E-12
+   -.581E-12 0.636E-12 -.357E-11   -.356E-13 -.746E-13 -.497E-13   -.751E-20 -.244E-19 0.837E-20   0.175E-12 0.246E-14 0.864E-13
+   0.331E-11 0.562E-11 0.484E-11   -.355E-13 -.746E-13 -.497E-13   -.119E-19 0.574E-20 0.469E-19   0.310E-13 0.135E-12 0.142E-14
+   -.400E-11 0.236E-11 -.575E-11   0.408E-13 -.979E-13 0.939E-14   -.188E-19 -.541E-20 -.196E-19   -.968E-13 0.256E-12 -.279E-12
+   0.549E-11 -.509E-11 -.310E-11   -.161E-13 -.979E-13 -.474E-13   -.915E-20 -.727E-20 0.137E-19   0.177E-12 0.113E-12 0.295E-13
+   0.645E-11 0.238E-11 0.457E-11   -.126E-13 -.977E-13 -.486E-13   -.226E-19 -.193E-21 -.115E-19   0.186E-12 0.404E-13 0.116E-12
+   0.291E-11 0.361E-11 0.240E-11   -.126E-13 -.977E-13 -.105E-12   -.396E-20 -.821E-20 0.939E-20   0.268E-13 0.120E-12 -.434E-13
  -----------------------------------------------------------------------------------------------
-   0.696E-10 0.900E-10 0.429E-10   -.123E-11 0.136E-11 -.928E-12   0.385E-18 0.632E-19 0.482E-18   0.432E-12 0.280E-11 0.148E-11
+   0.690E-10 0.906E-10 0.419E-10   -.123E-11 0.136E-11 -.928E-12   -.204E-18 -.629E-19 0.222E-18   0.162E-12 0.208E-11 0.774E-12
  
  
  POSITION                                       TOTAL-FORCE (eV/Angst)
  -----------------------------------------------------------------------------------
-      0.00000      0.00000      0.00000        -0.000000      0.000000     -0.000000
-      1.76000      0.00000      1.76000         0.000000     -0.000000      0.000000
-      3.52000      0.00000      3.52000         0.000000     -0.000000      0.000000
+      0.00000      0.00000      0.00000         0.000000      0.000000      0.000000
+      1.76000      0.00000      1.76000         0.000000      0.000000      0.000000
+      3.52000      0.00000      3.52000        -0.000000     -0.000000      0.000000
       5.28000      0.00000      5.28000        -0.000000      0.000000      0.000000
       0.00000      1.76000      1.76000        -0.000000     -0.000000      0.000000
-      1.76000      1.76000      3.52000         0.000000     -0.000000     -0.000000
-      3.52000      1.76000      5.28000         0.000000      0.000000      0.000000
-      5.28000      1.76000      7.04000        -0.000000      0.000000      0.000000
-      0.00000      3.52000      3.52000         0.000000     -0.000000      0.000000
-      1.76000      3.52000      5.28000         0.000000      0.000000     -0.000000
-      3.52000      3.52000      7.04000        -0.000000      0.000000      0.000000
+      1.76000      1.76000      3.52000         0.000000      0.000000     -0.000000
+      3.52000      1.76000      5.28000        -0.000000     -0.000000     -0.000000
+      5.28000      1.76000      7.04000        -0.000000     -0.000000     -0.000000
+      0.00000      3.52000      3.52000        -0.000000      0.000000     -0.000000
+      1.76000      3.52000      5.28000         0.000000     -0.000000     -0.000000
+      3.52000      3.52000      7.04000         0.000000     -0.000000     -0.000000
       5.28000      3.52000      8.80000         0.000000      0.000000     -0.000000
-      0.00000      5.28000      5.28000         0.000000     -0.000000     -0.000000
-      1.76000      5.28000      7.04000         0.000000      0.000000     -0.000000
+      0.00000      5.28000      5.28000         0.000000     -0.000000      0.000000
+      1.76000      5.28000      7.04000         0.000000      0.000000      0.000000
       3.52000      5.28000      8.80000        -0.000000      0.000000     -0.000000
-      5.28000      5.28000     10.56000         0.000000     -0.000000      0.000000
-      1.76000      1.76000      0.00000        -0.000000     -0.000000      0.000000
-      3.52000      1.76000      1.76000         0.000000      0.000000      0.000000
-      5.28000      1.76000      3.52000         0.000000     -0.000000      0.000000
+      5.28000      5.28000     10.56000        -0.000000     -0.000000      0.000000
+      1.76000      1.76000      0.00000         0.000000     -0.000000      0.000000
+      3.52000      1.76000      1.76000         0.000000     -0.000000      0.000000
+      5.28000      1.76000      3.52000        -0.000000      0.000000     -0.000000
       7.04000      1.76000      5.28000        -0.000000      0.000000      0.000000
-      1.76000      3.52000      1.76000        -0.000000     -0.000000      0.000000
-      3.52000      3.52000      3.52000         0.000000     -0.000000     -0.000000
-      5.28000      3.52000      5.28000         0.000000      0.000000      0.000000
-      7.04000      3.52000      7.04000        -0.000000      0.000000     -0.000000
+      1.76000      3.52000      1.76000         0.000000     -0.000000      0.000000
+      3.52000      3.52000      3.52000        -0.000000      0.000000     -0.000000
+      5.28000      3.52000      5.28000        -0.000000      0.000000     -0.000000
+      7.04000      3.52000      7.04000        -0.000000     -0.000000     -0.000000
       1.76000      5.28000      3.52000         0.000000     -0.000000      0.000000
-      3.52000      5.28000      5.28000         0.000000      0.000000     -0.000000
-      5.28000      5.28000      7.04000        -0.000000      0.000000     -0.000000
-      7.04000      5.28000      8.80000        -0.000000      0.000000      0.000000
-      1.76000      7.04000      5.28000         0.000000     -0.000000     -0.000000
-      3.52000      7.04000      7.04000        -0.000000      0.000000     -0.000000
-      5.28000      7.04000      8.80000         0.000000      0.000000      0.000000
-      7.04000      7.04000     10.56000         0.000000     -0.000000     -0.000000
-      3.52000      3.52000      0.00000        -0.000000      0.000000      0.000000
+      3.52000      5.28000      5.28000         0.000000     -0.000000      0.000000
+      5.28000      5.28000      7.04000         0.000000     -0.000000      0.000000
+      7.04000      5.28000      8.80000         0.000000      0.000000     -0.000000
+      1.76000      7.04000      5.28000         0.000000     -0.000000      0.000000
+      3.52000      7.04000      7.04000         0.000000      0.000000     -0.000000
+      5.28000      7.04000      8.80000        -0.000000      0.000000     -0.000000
+      7.04000      7.04000     10.56000        -0.000000     -0.000000      0.000000
+      3.52000      3.52000      0.00000         0.000000      0.000000      0.000000
       5.28000      3.52000      1.76000         0.000000     -0.000000      0.000000
-      7.04000      3.52000      3.52000         0.000000     -0.000000      0.000000
-      8.80000      3.52000      5.28000        -0.000000      0.000000      0.000000
-      3.52000      5.28000      1.76000         0.000000     -0.000000     -0.000000
-      5.28000      5.28000      3.52000         0.000000     -0.000000      0.000000
-      7.04000      5.28000      5.28000        -0.000000      0.000000      0.000000
-      8.80000      5.28000      7.04000        -0.000000      0.000000     -0.000000
+      7.04000      3.52000      3.52000        -0.000000      0.000000      0.000000
+      8.80000      3.52000      5.28000        -0.000000     -0.000000      0.000000
+      3.52000      5.28000      1.76000        -0.000000     -0.000000      0.000000
+      5.28000      5.28000      3.52000        -0.000000      0.000000     -0.000000
+      7.04000      5.28000      5.28000        -0.000000      0.000000     -0.000000
+      8.80000      5.28000      7.04000        -0.000000     -0.000000      0.000000
       3.52000      7.04000      3.52000         0.000000     -0.000000      0.000000
-      5.28000      7.04000      5.28000        -0.000000     -0.000000     -0.000000
-      7.04000      7.04000      7.04000        -0.000000      0.000000      0.000000
-      8.80000      7.04000      8.80000        -0.000000      0.000000      0.000000
-      3.52000      8.80000      5.28000         0.000000     -0.000000     -0.000000
-      5.28000      8.80000      7.04000        -0.000000      0.000000     -0.000000
-      7.04000      8.80000      8.80000        -0.000000     -0.000000      0.000000
-      8.80000      8.80000     10.56000         0.000000     -0.000000     -0.000000
-      5.28000      5.28000      0.00000        -0.000000      0.000000     -0.000000
-      7.04000      5.28000      1.76000         0.000000     -0.000000      0.000000
-      8.80000      5.28000      3.52000        -0.000000     -0.000000      0.000000
-     10.56000      5.28000      5.28000        -0.000000      0.000000      0.000000
+      5.28000      7.04000      5.28000         0.000000     -0.000000      0.000000
+      7.04000      7.04000      7.04000         0.000000      0.000000      0.000000
+      8.80000      7.04000      8.80000         0.000000      0.000000     -0.000000
+      3.52000      8.80000      5.28000        -0.000000     -0.000000      0.000000
+      5.28000      8.80000      7.04000         0.000000      0.000000      0.000000
+      7.04000      8.80000      8.80000        -0.000000      0.000000     -0.000000
+      8.80000      8.80000     10.56000        -0.000000     -0.000000     -0.000000
+      5.28000      5.28000      0.00000         0.000000      0.000000     -0.000000
+      7.04000      5.28000      1.76000         0.000000      0.000000      0.000000
+      8.80000      5.28000      3.52000        -0.000000      0.000000      0.000000
+     10.56000      5.28000      5.28000        -0.000000      0.000000     -0.000000
       5.28000      7.04000      1.76000         0.000000     -0.000000      0.000000
-      7.04000      7.04000      3.52000         0.000000     -0.000000      0.000000
-      8.80000      7.04000      5.28000         0.000000     -0.000000     -0.000000
-     10.56000      7.04000      7.04000        -0.000000      0.000000      0.000000
-      5.28000      8.80000      3.52000         0.000000     -0.000000      0.000000
-      7.04000      8.80000      5.28000        -0.000000      0.000000     -0.000000
-      8.80000      8.80000      7.04000        -0.000000      0.000000     -0.000000
-     10.56000      8.80000      8.80000        -0.000000      0.000000     -0.000000
-      5.28000     10.56000      5.28000         0.000000     -0.000000     -0.000000
-      7.04000     10.56000      7.04000        -0.000000      0.000000     -0.000000
+      7.04000      7.04000      3.52000         0.000000      0.000000     -0.000000
+      8.80000      7.04000      5.28000        -0.000000      0.000000     -0.000000
+     10.56000      7.04000      7.04000        -0.000000     -0.000000     -0.000000
+      5.28000      8.80000      3.52000         0.000000      0.000000      0.000000
+      7.04000      8.80000      5.28000         0.000000      0.000000     -0.000000
+      8.80000      8.80000      7.04000        -0.000000     -0.000000      0.000000
+     10.56000      8.80000      8.80000         0.000000      0.000000     -0.000000
+      5.28000     10.56000      5.28000         0.000000     -0.000000      0.000000
+      7.04000     10.56000      7.04000         0.000000      0.000000      0.000000
       8.80000     10.56000      8.80000        -0.000000      0.000000     -0.000000
-     10.56000     10.56000     10.56000         0.000000     -0.000000      0.000000
+     10.56000     10.56000     10.56000        -0.000000     -0.000000     -0.000000
  -----------------------------------------------------------------------------------
     total drift:                                0.000000      0.000000      0.000000
 
@@ -11310,21 +11335,28 @@ tot         -0.399  -1.581  42.395  40.416
 --------------------------------------------------------------------------------------------------------
 
 
-    POTLOK:  cpu time      0.1752: real time      0.2541
+    POTLOK:  cpu time      0.0652: real time      0.0656
 
 
 --------------------------------------------------------------------------------------------------------
 
 
  stress matrix after NEB project (eV)
-     -4.32972      0.00000      0.00000
-      0.00000     -4.32972     -0.00000
+     -4.32972      0.00000     -0.00000
+     -0.00000     -4.32972     -0.00000
       0.00000      0.00000     -4.32972
   FORCES: max atom, RMS     0.000000    0.000000
   FORCE total and by dimension    0.000000    0.000000
   Stress total and by dimension    7.499289    4.329716
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+  
+ reached required accuracy - stopping structural energy minimisation
  writing wavefunctions
-     LOOP+:  cpu time   2404.9107: real time   2420.0011
+     LOOP+:  cpu time   1175.7330: real time   1182.6827
  -----------------------------------------------------------------------------
 |                                                                             |
 |           W    W    AA    RRRRR   N    N  II  N    N   GGGG   !!!           |
@@ -11492,29 +11524,29 @@ tot         -0.399  -1.581  42.395  40.416
  BZINTS: Fermi energy:    9.374397;  640.000000 electrons
          Band energy: 0.450844E+04;  BLOECHL correction:   -0.234725
 
- total amount of memory used by VASP MPI-rank0   421439. kBytes
+ total amount of memory used by VASP MPI-rank0   153183. kBytes
 =======================================================================
 
    base      :      30000. kBytes
-   nonl-proj :      22804. kBytes
-   fftplans  :       8029. kBytes
-   grid      :      25104. kBytes
-   one-center:       1990. kBytes
-   wavefun   :     333512. kBytes
+   nonl-proj :       1893. kBytes
+   fftplans  :       2803. kBytes
+   grid      :       6137. kBytes
+   one-center:        186. kBytes
+   wavefun   :     112164. kBytes
  
   
   
  General timing and accounting informations for this job:
  ========================================================
   
-                  Total CPU time used (sec):     2418.925
-                            User time (sec):     2412.118
-                          System time (sec):        6.807
-                         Elapsed time (sec):     2437.308
+                  Total CPU time used (sec):     1187.362
+                            User time (sec):     1183.743
+                          System time (sec):        3.619
+                         Elapsed time (sec):     1195.018
   
-                   Maximum memory used (kb):      743340.
+                   Maximum memory used (kb):      492988.
                    Average memory used (kb):          N/A
   
-                          Minor page faults:       362854
-                          Major page faults:           82
-                 Voluntary context switches:         4947
+                          Minor page faults:       164489
+                          Major page faults:          469
+                 Voluntary context switches:         3460
