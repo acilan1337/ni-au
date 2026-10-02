@@ -1,7 +1,1 @@
-run_name,job_id,purpose,n_atoms,a_Ang,volume_A3,encut_eV,prec,
-ediff,nelm,kmesh,kmesh_type,nkpts_irr,n_symops,ismear,sigma_eV,
-lreal,nbands,magmom_init_uB,nsw,ibrion,isif,ediffg,potim,
-
-
-ionic_steps,free_energy_eV,energy_sigma0_eV,energy_per_atom_eV,mag_total_uB,mag_per_atom_uB,
-pressure_kB,fermi_eV,max_force_eVA,scf_converged,ionic_converged,warnings,notes
+run_name,max_force_eVA,total_pressure_kB,free_energy_eV,volume_A3,mag_total_uB,mag_per_atom_uB
