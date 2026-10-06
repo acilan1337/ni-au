@@ -1,0 +1,44 @@
+SYSTEM = Ni_FCC_64
+
+ISTART = 0 # Fresh start.
+ICHARG = 2 # Fresh start.
+GGA = PE # PBE functional
+ALGO = Normal # standard choice
+PREC = Normal # standard choice
+
+# false for integration in k-space,
+# true for integration in real space
+# auto for
+LREAL = .FALSE.
+
+NELM = 100 # number of electronic iterations
+ENCUT = 351 # ENMAX * 1.3
+
+EDIFF = 1e-6 # accuracy
+EDIFFG = -1e-2 # stopping with respect to force.
+
+ISMEAR = 1 # Methfessel-Paxton
+SIGMA = 0.2 # standard width of smearing
+
+ISPIN = 2 # spin polarized calculation.
+MAGMOM = 64*2.0 # initial magnetic moments
+LASPH = .TRUE. # include nonspherical contributions.
+
+ISIF = 3 # All degrees of freedom.
+
+NSW = 200 # Number of ionic relaxation steps.
+
+IBRION = 2 # update ionic positions with conjugate gradient
+POTIM = 0.5 # step size for ionic position updates
+
+LWAVE = .FALSE. # wave function output
+LCHARG = .FALSE. # charge density output
+LORBIT = 11 # include partial charge densities and magnetization in OUTCAR.
+
+
+#PARALLELIZATION
+#c25 KPAR=4 NCORE=24
+#c23 KPAR=8 NCORE=12
+
+NCORE = 12 # number of cores
+KPAR = 6

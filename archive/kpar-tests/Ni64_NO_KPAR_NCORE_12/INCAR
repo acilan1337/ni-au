@@ -1,0 +1,35 @@
+SYSTEM = Ni64
+
+ISTART = 0 #it means start from scratch
+GGA = PE # PBE functional
+ALGO = Normal # standard choice
+
+NELM = 100 # number of electronic iterations
+ENCUT = 410
+EDIFF = 1e-7 # accuracy
+
+ISMEAR = 1 # Methfessel Paxton
+SIGMA = 0.2 # default value
+
+LORBIT = 11 # to print partial charge densities and magnetization.
+ISPIN = 2 # spin polarization, Nickel is magnetic.
+
+MAGMOM = 64*2.0 # initial magnetic moments
+
+# static calculation
+ISIF = 2
+NSW = 0
+IBRION = -1
+
+POTIM = 0.5 # step size for ionic position updates
+
+PREC = ACCURATE
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+
+# Parallelization:
+# C25: KPAR = 4 and NCORE = 24
+# C23: KPAR = 8 and NCORE = 12
+
+
+NCORE = 12

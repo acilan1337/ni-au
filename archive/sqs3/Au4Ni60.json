@@ -1,0 +1,24 @@
+{
+    "structure":
+    {
+        "lattice": [
+                    [0.0,1.76,1.76],
+                    [1.76,0.0,1.76],
+                    [1.76,1.76,0.0]
+                    ],
+        "coords":  [
+          [0.0,0.0,0.0]
+                   ],
+        "species": ["Ni"],
+        "supercell": [4,4,4]
+    },
+    "iterations": 1e6,
+    "shell_weights": {
+        "1": 1.0
+    },
+    "composition": {
+        "Ni": 60,
+        "Au": 4
+    },
+    "max_results_per_objective": 10
+}
