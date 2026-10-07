@@ -9,3 +9,4 @@ PROCAR
 EIGENVAL
 XDATCAR
 .DS_Store
+*.out

@@ -1,15 +1,15 @@
 SYSTEM = Ni_FCC_64
 
-ISTART = 0 # Fresh start.
-ICHARG = 2 # Fresh start.
+ISTART = 0 # FRESH START
+ICHARG = 2 # FRESH START
+
 GGA = PE # PBE functional
-ALGO = Normal # standard choice
+
+ALGO = Normal # ?? ALL
 PREC = Normal # standard choice
 
-# false for integration in k-space,
-# true for integration in real space
-# auto for
-LREAL = .FALSE.
+
+LREAL = .FALSE. # INTEGRATION IN K SPACE
 
 NELM = 100 # number of electronic iterations
 ENCUT = 351 # ENMAX * 1.3
@@ -24,7 +24,7 @@ ISPIN = 2 # spin polarized calculation.
 MAGMOM = 64*2.0 # initial magnetic moments
 LASPH = .TRUE. # include nonspherical contributions.
 
-ISIF = 3 # All degrees of freedom.
+ISIF = 3 # FULL RELAXATION
 
 NSW = 200 # Number of ionic relaxation steps.
 
@@ -39,6 +39,6 @@ LORBIT = 11 # include partial charge densities and magnetization in OUTCAR.
 #PARALLELIZATION
 #c25 KPAR=4 NCORE=24
 #c23 KPAR=8 NCORE=12
+# dont touch kpar
 
-NCORE = 12 # number of cores
-KPAR = 2
+NCORE = 8 # number of cores
