@@ -1,9 +1,9 @@
 #!/bin/bash
 TOTAL=64
 
-for n_au in 4 8 16 24 32 48 56 60; do
+for n_au in 8 16 24 32 40 48 56; do
     n_ni=$((TOTAL - n_au))
-    filename="sqs_Ni${n_ni}_Au${n_au}.json"
+    filename="ni${n_ni}au${n_au}_sqs.json"
 
     cat << EOF > "$filename"
 {
@@ -21,9 +21,7 @@ for n_au in 4 8 16 24 32 48 56 60; do
     },
     "iterations": 1e6,
     "shell_weights": {
-        "1": 1.0,
-        "2": 0.5,
-        "3": 0.25
+        "1": 1.0
     },
     "composition": {
         "Ni": $n_ni,
