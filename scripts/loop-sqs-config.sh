@@ -3,7 +3,7 @@ TOTAL=64
 
 for n_au in 8 16 24 32 40 48 56; do
     n_ni=$((TOTAL - n_au))
-    filename="ni${n_ni}au${n_au}_sqs.json"
+    filename="ni${n_ni}au${n_au}.json"
 
     cat << EOF > "$filename"
 {

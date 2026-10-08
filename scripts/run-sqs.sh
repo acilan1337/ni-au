@@ -10,4 +10,12 @@
 module load Python/3.12.3
 source ~/projects/.venv/bin/activate
 
-sqsgen run -i *.json
+# sqsgen run -i *.json for singular
+
+for f in *.json; do
+    base=$(basename "$f" .json)
+    sqsgen run -i "$f"
+    sqsgen output -o "${base}.mpack" structure -f poscar
+    mkdir -p "$base"
+    mv sqs-0-0.poscar "${base}/POSCAR"
+done
