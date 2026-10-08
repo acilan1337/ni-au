@@ -44,7 +44,28 @@ def extract_results(folder_path):
                 pressure = -float(line.split()[3])/10.0
             elif "E-Fermi" in line:
                 line.split()[2]
+            elif "NSW" in line and "=" in line:
+               nsw = int(line.split()[2])
+            elif "ISIF" in line and "=" in line:
+                isif = int(line.split()[2])
 
+
+    if nsw == 0:
+        calc_type = "static"
+    else:
+        if isif == 2:
+            calc_type = "ionic_relax"
+        elif isif == 3:
+            calc_type = "full_relax"
+        else:
+            calc_type = "other"
+
+
+    with open("POSCAR", "r") as f:
+        lines = [f.readline() for _ in range(7)]
+        elements = lines[5].split()              # ['Ni', 'Au']
+        counts = [int(c) for c in lines[6].split()] # [48, 16]
+        composition = dict(zip(elements, counts)) # ['Ni': 48, 'Au': 16]
 
     result_data = {
         "calc_id": folder.name,
@@ -56,7 +77,9 @@ def extract_results(folder_path):
         "encut": encut,
         "converged": converged,
         "cell_parameters": (a, b, c),
-        "pressure": pressure
+        "pressure": pressure,
+        "composition": composition,
+        "calc_type": calc_type
     }
 
     output_path = folder / f"{folder.name}.json"
