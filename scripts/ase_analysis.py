@@ -1,55 +1,67 @@
 #!/home/wd143750/projects/.venv/bin/python3
-
 from ase.io import read
 from ase import Atoms
 import numpy as np
 
 
-# Read the last step of your OUTCAR
-# index = -1.
-# for initial step index = 1
-atoms = read('OUTCAR', format='vasp-out')
+def readoutcar():
 
-# Extract key properties
-print("Energy (eV):", atoms.get_potential_energy())
+    atoms = read('OUTCAR', format='vasp-out')
+    traj = read('OUTCAR', index=':', format='vasp-out')
+    return atoms,traj
 
-print("Total Magnetization (mu_B):", atoms.get_magnetic_moment())
+def extract_incar():
+    params = {}
+    with open('INCAR', 'r') as f:
+        for line in f:
+            if 'ENCUT' in line and '=' in line:
+                params['ENCUT'] = float(line.split('=')[1].split()[0])
+            if 'ISMEAR' in line and '=' in line:
+                params['ISMEAR'] = int(line.split('=')[1].split()[0])
+            if 'SIGMA' in line and '=' in line:
+                params['SIGMA'] = float(line.split('=')[1].split()[0])
+    return params
 
-print("Cell parameters [a, b, c, alpha, beta, gamma]:",
-  atoms.cell.cellpar())
+def extractdata(inputs, atoms, traj):
 
-print("Volume (A^3):", atoms.get_volume())
+    return energy, tot_mag, avg_mags, cell_param, cell_volume, max_force, stress_tensor
 
-# Forces on all atoms (Nx3 array in eV/Å)
-forces = atoms.get_forces()
+def printresults(atoms, traj, inputs):
 
-# Maximum force on any single atom
-fmax = np.max(np.linalg.norm(forces, axis=1))
-print(f"Max residual force: {fmax:.4f} eV/Å")
+    print(f"ENCUT  : {inputs.get('ENCUT')} eV")
+    print(f"ISMEAR : {inputs.get('ISMEAR')}")
+    print(f"SIGMA  : {inputs.get('SIGMA')}")
+    print(f"PREC   : {inputs.get('PREC')}")
 
-# Stress tensor in Voigt notation: [xx, yy, zz, yz, xz, xy]
-# ASE outputs stress in eV/Å^3 (1 eV/Å^3 = 160.21766 GPa)
-stress = atoms.get_stress()
-stress_gpa = stress * 160.21766
-s_xx, s_yy, s_zz, s_yz, s_xz, s_xy = stress_gpa
+    print(f"Ionic Steps Taken: {len(traj)}")
+    print(f"Max residual force: {np.max(np.linalg.norm(atoms.get_forces(), axis=1)):.4f} eV/Å")
 
-print(f" Normal Stresses : xx = {s_xx:+8.3f} | yy = {s_yy:+8.3f} | zz = {s_zz:+8.3f}")
-print(f" Shear Stresses  : yz = {s_yz:+8.3f} | xz = {s_xz:+8.3f} | xy = {s_xy:+8.3f}")
+    print(f"Energy : {atoms.get_potential_energy():.6f} eV")
+    print("Volume (A^3):", atoms.get_volume())
+    a, b, c, alpha, beta, gamma = atoms.cell.cellpar()
+    print(f"Cell: a={a:.3f} Å, b={b:.3f} Å, c={c:.3f} Å | α={alpha:.1f}°, β={beta:.1f}°, γ={gamma:.1f}°")
+    print(f"Internal Pressure: {-np.mean(atoms.get_stress()[:3]) * 160.21766:.2f} GPa")
 
-# Hydrostatic Pressure in GPa (negative trace / 3)
-pressure_gpa = -np.mean(stress[:3]) * 160.21766
-print(f"Internal Pressure: {pressure_gpa:.2f} GPa")
+    print("Total Magnetization (mu_B):", atoms.get_magnetic_moment())
 
-calc = atoms.calc
+    symbols = np.array(atoms.get_chemical_symbols())
 
-# Fermi energy in eV
-e_fermi = calc.get_fermi_level()
-print(f"Fermi Energy (E_F): {e_fermi:.4f} eV")
+    if "Ni" in symbols:
+        ni_mag = atoms.get_magnetic_moments()[symbols == 'Ni'].mean()
+        print(f"Avg Ni Moment: {ni_mag:.3f} μ_B/atom")
+    if "Au" in symbols:
+        au_mag = atoms.get_magnetic_moments()[symbols == 'Au'].mean()
+        print(f"Avg Au Moment: {au_mag:.3f} μ_B/atom")
 
-# Read all steps as a list of Atoms objects
-# trajectory = read('OUTCAR', index=':')
-# print(f"Total ionic steps completed: {len(trajectory)}")
-# Extract how energy evolved step-by-step
-# energies = [step.get_potential_energy() for step in trajectory]
-# Extract volume evolution
-# volumes = [step.get_volume() for step in trajectory]
+    all_distances = atoms.get_all_distances(mic=True)
+    non_zero_dists = all_distances[all_distances > 0.5]
+    print(f"Min Bond Distance (1NN): {non_zero_dists.min():.3f} Å")
+    print(f"Avg 1NN Bond Distance  : {non_zero_dists[non_zero_dists < 2.8].mean():.3f} Å")
+
+    print(f"Fermi Energy (E_F): {atoms.calc.get_fermi_level():.4f} eV")
+
+if __name__ == "__main__":
+    atoms, traj = readoutcar()
+    inputs = extract_incar()
+    # energy, tot_mag, avg_mags, cell_param, cell_volume, max_force, stress_tensor = extractdata(inputs, atoms, traj)
+    printresults(atoms, traj, inputs)
