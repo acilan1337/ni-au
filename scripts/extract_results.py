@@ -2,7 +2,6 @@ import json
 import sys
 from pathlib import Path
 
-
 def extract_results(folder_path):
     folder = Path(folder_path).resolve()
     outcar_file = folder / "OUTCAR"
@@ -39,7 +38,7 @@ def extract_results(folder_path):
                 # split the line
                 # Cell Parameters (a, b, c, α, β, γ)
                 next_line = next(f)
-                a, b, c, alpha, beta, gama = next_line.split()
+                a, b, c, alpha, beta, gama = next_line.split() #this is wrong alpha beta gamma are not angles these are reciprocal lattice vectors.
                 a, b, c, alpha, beta, gama = float(a), float(b), float(c), float(alpha), float(beta), float(gama)
             elif "external pressure" in line:
                 pressure = -float(line.split()[3])/10.0
@@ -56,7 +55,7 @@ def extract_results(folder_path):
         "magmom": round(magmom, 4),
         "encut": encut,
         "converged": converged,
-        "cell_parameters": (a, b, c, alpha, beta, gama),
+        "cell_parameters": (a, b, c),
         "pressure": pressure
     }
 

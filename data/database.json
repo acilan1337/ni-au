@@ -1,0 +1,40 @@
+{
+    "encut_350": {
+        "calc_id": "encut_350",
+        "energy": -350.351715,
+        "natoms": 64,
+        "energy_per_atom": -5.474246,
+        "volume": 697.83,
+        "magmom": 40.6695,
+        "encut": 350.0,
+        "converged": true,
+        "cell_parameters": [
+            9.956063479,
+            9.956063479,
+            9.956063479,
+            0.123014972,
+            0.123014972,
+            0.123014972
+        ],
+        "pressure": 0.78
+    },
+    "encut_380": {
+        "calc_id": "encut_380",
+        "energy": -350.109486,
+        "natoms": 64,
+        "energy_per_atom": -5.470461,
+        "volume": 697.83,
+        "magmom": 40.623,
+        "encut": 380.0,
+        "converged": true,
+        "cell_parameters": [
+            9.956063479,
+            9.956063479,
+            9.956063479,
+            0.123014972,
+            0.123014972,
+            0.123014972
+        ],
+        "pressure": 0.96
+    }
+}
