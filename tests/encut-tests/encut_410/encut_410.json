@@ -1,0 +1,16 @@
+{
+    "calc_id": "encut_410",
+    "energy": -350.009613,
+    "natoms": 64,
+    "energy_per_atom": -5.4689,
+    "volume": 697.83,
+    "magmom": 40.5934,
+    "encut": 410.0,
+    "converged": true,
+    "cell_parameters": [
+        9.956063479,
+        9.956063479,
+        9.956063479
+    ],
+    "pressure": 0.8560000000000001
+}

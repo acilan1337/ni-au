@@ -36,5 +36,69 @@
             0.123014972
         ],
         "pressure": 0.96
+    },
+    "encut_320": {
+        "calc_id": "encut_320",
+        "energy": -350.625933,
+        "natoms": 64,
+        "energy_per_atom": -5.47853,
+        "volume": 697.83,
+        "magmom": 40.6959,
+        "encut": 320.0,
+        "converged": true,
+        "cell_parameters": [
+            9.956063479,
+            9.956063479,
+            9.956063479
+        ],
+        "pressure": 0.43600000000000005
+    },
+    "encut_410": {
+        "calc_id": "encut_410",
+        "energy": -350.009613,
+        "natoms": 64,
+        "energy_per_atom": -5.4689,
+        "volume": 697.83,
+        "magmom": 40.5934,
+        "encut": 410.0,
+        "converged": true,
+        "cell_parameters": [
+            9.956063479,
+            9.956063479,
+            9.956063479
+        ],
+        "pressure": 0.8560000000000001
+    },
+    "encut_351": {
+        "calc_id": "encut_351",
+        "energy": -350.340977,
+        "natoms": 64,
+        "energy_per_atom": -5.474078,
+        "volume": 697.83,
+        "magmom": 40.6679,
+        "encut": 351.0,
+        "converged": true,
+        "cell_parameters": [
+            9.956063479,
+            9.956063479,
+            9.956063479
+        ],
+        "pressure": 0.782
+    },
+    "encut_440": {
+        "calc_id": "encut_440",
+        "energy": -349.958164,
+        "natoms": 64,
+        "energy_per_atom": -5.468096,
+        "volume": 697.83,
+        "magmom": 40.5807,
+        "encut": 440.0,
+        "converged": true,
+        "cell_parameters": [
+            9.956063479,
+            9.956063479,
+            9.956063479
+        ],
+        "pressure": 0.5940000000000001
     }
 }
