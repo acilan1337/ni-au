@@ -1,14 +1,14 @@
 #!/usr/bin/zsh
 
 ### Job name
-SBATCH --job-name=
+#SBATCH --job-name=lasph_test
 #SBATCH --output=vasp_job_%j.out
 #SBATCH --account=p0026598
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=elit.acilan@rwth-aachen.de
 
 ### walltime is given in D-HH:MM:SS
-#SBATCH --time=0-8:00:00
+#SBATCH --time=0-4:00:00
 
 ###  "nodes * ntasks-per-node" processes, number of mpi tasks.
 # c25ms = 192 core, 1940 MiB

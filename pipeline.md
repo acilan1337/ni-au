@@ -20,8 +20,8 @@
          |                                                          |        
          |        ~ Step-by-Step Project Guideline by Elit ~        |        
           \_________________________________________________________/        
-                       \   ^__^                                              
-                        \  (oo)\_______                                      
+                           ^__^                                              
+                           (oo)\_______                                      
                            (__)\       )\/\                                  
                                ||----w |                                     
                                ||     ||                                     
@@ -72,9 +72,24 @@ pipeline for my project has several steps:
 - this bash script is sent to SLURM using the `sbatch` command.
 - partition can be specified. I use mostly c25ms because of low waiting times. 
 - time, account and mail settings can also be specified. 
+- remember to write an appropriate name for the run. 
 
 ## 5. extracting the valuable information and creating a json file for results.
 
+- after VASP runs are completed, `~/projects/ni-au/scripts/extract_results.py` is used to extract the valuable information and create a json file for results.
+- this script has to be run on the calculation directory on terminal.
+- the script accesses INCAR, OUTCAR, OSZICAR and POTCAR files and grabs the important information.
+- the output is a .json file. the .json file is then used to populate the database.
+
 ## 6. collecting all the results into one big database.
 
+- to collect all the information related to each run, I wrote a script `~/projects/ni-au/scripts/collect_json.py` 
+- script goes over all subfolders from its parent folder (where it is run) and copies the .json files into the database.
+- the database resides at `~/projects/ni-au/data/database.json`
+- `~/projects/ni-au/data` folder can also include meaningful plots and tables. 
+
 ## 7. visualizing the meaningful relations from the database.
+
+- the database can be used to access data, and arrange them into meaningful formats.
+- `~/projects/ni-au/scripts/` folder can be used to find scripts for visualizing the data. 
+- python, matplotlib can be used to quickly generate the plot or table required.
