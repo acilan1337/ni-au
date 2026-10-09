@@ -1,5 +1,4 @@
 # Pipeline
-
 1. loop_sqs_config.sh
 2. run_sqs.sh
 3. CREATE FOLDERS AND INPUT FILES FOR TESTS AND CALCULATION
@@ -10,15 +9,11 @@
 
 
 ## To-Do list
-- create INCAR.base
-- create a README
+- add the test results into the database.
+- create INCAR.base 
+- create a README for scripts.
 - update the loops to include the variables in the tests.
 
-# tests to be done
-
-+ Shell weight test: sqsgenerator shell weight 1 vs 3.
-- ALGO test: ALL vs Normal. 
-
-- LASPH test: TRUE vs FALSE. 
-- MAGMOM test: ferromagnetic start, antiferromagnetic start, random paramagnetic configurations.  
+## tests to be done
+- MAGMOM test: ferromagnetic start, antiferromagnetic start, random paramagnetic configurations.
 - functional test: {PE, PS, B3, B5}
