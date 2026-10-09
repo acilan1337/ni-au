@@ -21,7 +21,9 @@ for n_au in 8 16 24 32 40 48 56; do
     },
     "iterations": 1e6,
     "shell_weights": {
-        "1": 1.0
+        "1": 1.0,
+        "2": 0.5,
+        "3": 0.25
     },
     "composition": {
         "Ni": $n_ni,

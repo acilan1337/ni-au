@@ -5,8 +5,7 @@
 #SBATCH --account=p0026598
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=elit.acilan@rwth-aachen.de
-
-
+#SBATCH --partition=c25ms
 module load Python/3.12.3
 source ~/projects/.venv/bin/activate
 
