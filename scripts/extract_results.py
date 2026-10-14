@@ -10,7 +10,6 @@ def extract_results(folder_path):
         print(f"ERROR: {outcar_file} doesn't exist!")
         return
 
-
     encut = None
     natoms = None
     energy = None
@@ -29,7 +28,8 @@ def extract_results(folder_path):
             elif "energy without entropy" in line:
                 energy = float(line.split()[4])
             elif "number of electron" in line and "magnetization" in line:
-                magmom = float(line.split()[-1])
+                    if "." in line.split()[-1]:
+                        magmom = float(line.split()[-1])
             elif "aborting loop because EDIFF is reached" in line:
                 converged = True
             elif "volume of cell" in line:

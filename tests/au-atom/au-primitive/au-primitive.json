@@ -1,0 +1,20 @@
+{
+    "calc_id": "au-primitive",
+    "energy": -3.192803,
+    "natoms": 1,
+    "energy_per_atom": -3.192803,
+    "volume": 16.98,
+    "magmom": 0.0,
+    "encut": 410.0,
+    "converged": true,
+    "cell_parameters": [
+        2.884995667,
+        2.884995667,
+        2.884995667
+    ],
+    "pressure": -9.061,
+    "composition": {
+        "Au": 1
+    },
+    "calc_type": "static"
+}
