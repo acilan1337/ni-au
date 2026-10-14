@@ -1,0 +1,20 @@
+{
+    "calc_id": "isolated_base_2",
+    "energy": -0.723246,
+    "natoms": 1,
+    "energy_per_atom": -0.723246,
+    "volume": 2730.0,
+    "magmom": 2.0,
+    "encut": 410.0,
+    "converged": true,
+    "cell_parameters": [
+        15.0,
+        14.0,
+        13.0
+    ],
+    "pressure": -0.028000000000000004,
+    "composition": {
+        "Ni": 1
+    },
+    "calc_type": "static"
+}

@@ -1,0 +1,21 @@
+{
+    "calc_id": "antiferromagnetic",
+    "energy": -266.116916,
+    "natoms": 64,
+    "energy_per_atom": -4.158077,
+    "volume": 946.63,
+    "magmom": -0.7903,
+    "encut": 380.0,
+    "converged": false,
+    "cell_parameters": [
+        11.021262711,
+        11.021262711,
+        11.021262711
+    ],
+    "pressure": 0.775,
+    "composition": {
+        "Ni": 32,
+        "Au": 32
+    },
+    "calc_type": "static"
+}

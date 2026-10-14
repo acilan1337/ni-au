@@ -1,0 +1,21 @@
+{
+    "calc_id": "ferromagnetic-low-volume-2",
+    "energy": -264.210458,
+    "natoms": 64,
+    "energy_per_atom": -4.128288,
+    "volume": 883.32,
+    "magmom": 12.9129,
+    "encut": 380.0,
+    "converged": true,
+    "cell_parameters": [
+        10.769872108,
+        10.769872108,
+        10.769872108
+    ],
+    "pressure": -12.065999999999999,
+    "composition": {
+        "Ni": 32,
+        "Au": 32
+    },
+    "calc_type": "static"
+}

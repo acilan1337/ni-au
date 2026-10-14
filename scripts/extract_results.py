@@ -18,6 +18,7 @@ def extract_results(folder_path):
     magmom = 0.0
     converged = False
     volume = None
+    pressure = None
 
     with open("OUTCAR", "r") as f:
         for line in f:

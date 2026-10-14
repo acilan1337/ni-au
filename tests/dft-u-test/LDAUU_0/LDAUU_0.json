@@ -1,0 +1,20 @@
+{
+    "calc_id": "LDAUU_0",
+    "energy": -350.109484,
+    "natoms": 64,
+    "energy_per_atom": -5.470461,
+    "volume": 697.83,
+    "magmom": 40.6222,
+    "encut": 380.0,
+    "converged": true,
+    "cell_parameters": [
+        9.956063479,
+        9.956063479,
+        9.956063479
+    ],
+    "pressure": 0.97,
+    "composition": {
+        "Ni": 64
+    },
+    "calc_type": "static"
+}
