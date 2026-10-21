@@ -1,0 +1,20 @@
+{
+    "calc_id": "ni64-1.02",
+    "energy": -348.537582,
+    "natoms": 64,
+    "energy_per_atom": -5.4459,
+    "volume": 740.54,
+    "magmom": 41.686,
+    "encut": 410.0,
+    "converged": true,
+    "cell_parameters": [
+        10.155184749,
+        10.155184749,
+        10.155184749
+    ],
+    "pressure": 10.754999999999999,
+    "composition": {
+        "Ni": 64
+    },
+    "calc_type": "static"
+}

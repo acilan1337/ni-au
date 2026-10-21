@@ -1,0 +1,21 @@
+{
+    "calc_id": "ni32au32-0.96",
+    "energy": -251.660965,
+    "natoms": 64,
+    "energy_per_atom": -3.932203,
+    "volume": 776.76,
+    "magmom": -11.399,
+    "encut": 410.0,
+    "converged": true,
+    "cell_parameters": [
+        10.318102151,
+        10.318102151,
+        10.318102151
+    ],
+    "pressure": -47.333,
+    "composition": {
+        "Ni": 32,
+        "Au": 32
+    },
+    "calc_type": "ionic_relax"
+}
